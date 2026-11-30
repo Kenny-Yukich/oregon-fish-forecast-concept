@@ -66,18 +66,6 @@ window.ORFF_ANGLER = {
         "url": "https://www.facebook.com/groups/1552453421736697/permalink/4431617353820275/"
       }
     ],
-    "middle-deschutes-culver": [
-      {
-        "date": "2026-11-01",
-        "platform": "TikTok",
-        "kind": "catch",
-        "where": "Deschutes at Bend, well upstream of this reach",
-        "note": "Angler caught and released a brightly colored trout on the fly during fall fishing.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.tiktok.com/@outdoorguy35/video/7703260227830828302"
-      }
-    ],
     "diamond-lake": [
       {
         "date": "2026-11-11",
@@ -88,38 +76,6 @@ window.ORFF_ANGLER = {
         "signal": "positive",
         "scoring": true,
         "url": "https://www.facebook.com/groups/1552453421736697/permalink/4443300239318653/"
-      }
-    ],
-    "columbia-river-chinook-landing": [
-      {
-        "date": "2026-11-13",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "Astoria estuary, far downstream of this reach",
-        "note": "A coho was landed near Astoria a few weeks earlier trolling a glow flasher setup.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1412931120830655/"
-      },
-      {
-        "date": "2026-11-11",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "Buoy 10, far downstream of this reach",
-        "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702404386860/"
-      },
-      {
-        "date": "2026-11-11",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "Buoy 10, far downstream of this reach",
-        "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702204386880/"
       }
     ],
     "odell-lake-princess-creek": [
@@ -189,15 +145,53 @@ window.ORFF_ANGLER = {
         "scoring": false,
         "url": "https://www.tiktok.com/@kennyyukich/video/7710835770822626591"
       }
+    ],
+    "columbia-river-buoy-10": [
+      {
+        "date": "2026-11-13",
+        "platform": "Facebook",
+        "kind": "catch",
+        "where": "",
+        "note": "A coho was landed near Astoria a few weeks earlier trolling a glow flasher setup.",
+        "signal": "positive",
+        "scoring": false,
+        "url": "https://www.facebook.com/groups/474041098053000/permalink/1412931120830655/"
+      },
+      {
+        "date": "2026-11-11",
+        "platform": "Facebook",
+        "kind": "catch",
+        "where": "",
+        "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
+        "signal": "positive",
+        "scoring": false,
+        "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702404386860/"
+      },
+      {
+        "date": "2026-11-11",
+        "platform": "Facebook",
+        "kind": "catch",
+        "where": "",
+        "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
+        "signal": "positive",
+        "scoring": false,
+        "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702204386880/"
+      }
+    ],
+    "deschutes-river-tumalo": [
+      {
+        "date": "2026-11-01",
+        "platform": "TikTok",
+        "kind": "catch",
+        "where": "Deschutes at Bend, upstream of this reach",
+        "note": "Angler caught and released a brightly colored trout on the fly during fall fishing.",
+        "signal": "positive",
+        "scoring": false,
+        "url": "https://www.tiktok.com/@outdoorguy35/video/7703260227830828302"
+      }
     ]
   },
   "elsewhere": [
-    {
-      "water": "Columbia estuary (Astoria, Buoy 10)",
-      "note": "A coho was landed near Astoria a few weeks earlier trolling a glow flasher setup.",
-      "posts": 3,
-      "latest": "2026-11-13"
-    },
     {
       "water": "Howard Prairie Lake",
       "note": "A rainbow trout just over 24 inches was caught on November 11.",
@@ -209,22 +203,9 @@ window.ORFF_ANGLER = {
       "note": "An angler shared a nice fish caught at the lake near Klamath Falls.",
       "posts": 1,
       "latest": "2026-11-12"
-    },
-    {
-      "water": "Deschutes in and near Bend",
-      "note": "Angler caught and released a brightly colored trout on the fly during fall fishing.",
-      "posts": 1,
-      "latest": "2026-11-01"
     }
   ],
   "elsewhere_posts": [
-    {
-      "date": "2026-11-13",
-      "state": "OR",
-      "water": "Columbia estuary (Astoria, Buoy 10)",
-      "note": "A coho was landed near Astoria a few weeks earlier trolling a glow flasher setup.",
-      "url": "https://www.facebook.com/groups/474041098053000/permalink/1412931120830655/"
-    },
     {
       "date": "2026-11-12",
       "state": "OR",
@@ -238,27 +219,6 @@ window.ORFF_ANGLER = {
       "water": "Fourmile Lake (Klamath Falls)",
       "note": "An angler shared a nice fish caught at the lake near Klamath Falls.",
       "url": "https://www.facebook.com/groups/1552453421736697/permalink/4444944035820940/"
-    },
-    {
-      "date": "2026-11-11",
-      "state": "OR",
-      "water": "Columbia estuary (Astoria, Buoy 10)",
-      "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
-      "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702404386860/"
-    },
-    {
-      "date": "2026-11-11",
-      "state": "OR",
-      "water": "Columbia estuary (Astoria, Buoy 10)",
-      "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
-      "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702204386880/"
-    },
-    {
-      "date": "2026-11-01",
-      "water": "Deschutes in and near Bend",
-      "note": "Angler caught and released a brightly colored trout on the fly during fall fishing.",
-      "url": "https://www.tiktok.com/@outdoorguy35/video/7703260227830828302",
-      "state": "OR"
     }
   ],
   "read_log": [

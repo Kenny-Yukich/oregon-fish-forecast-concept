@@ -90,7 +90,7 @@ Fields:
 - url: the post's url, exactly as given.
 - state: OR for an Oregon water or the shared Columbia under the rule above. WA, other and unknown are excluded from publication, including the elsewhere list.
 - water_id: the guide water the post is about, or "none". Match on the river or lake, then judge the section. A post on the same river but clearly a different section still gets that water_id, with the section described in "where". Only use ids from the list.
-- elsewhere_water: when the post is about a water or a section that is not one of the guide's reaches, a short common name for it (for example "Alsea and Yaquina", "Deschutes in and near Bend", "Columbia estuary (Astoria, Buoy 10)"). Reuse one of these names when it fits: ${elsewhereNames.join('; ') || '(none yet)'}. Otherwise "".
+- elsewhere_water: when the post is about a water or a section that is not one of the guide's reaches, a short common name for it (for example "Yaquina Bay", "Siltcoos Lake", "Hood River"). Reuse one of these names when it fits: ${elsewhereNames.join('; ') || '(none yet)'}. Otherwise "".
 - kind: catch, guide (a guide or charter describing the fishing), conditions, or mention (secondhand or indirect).
 - where: "" when the post is on the guide's reach. Otherwise say where it was relative to the reach, briefly, for example "Tidewater, below this reach", "Rogue, section not stated", "Tagged at Detroit Lake".
 - note: one short, plain sentence summarizing the report, at most 25 words. Paraphrase. No names, usernames, business names, phone numbers or prices. Write it so a reader learns what was caught or what conditions were like.

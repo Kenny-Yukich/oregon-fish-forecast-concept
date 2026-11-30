@@ -33,11 +33,15 @@
   const ext = (url, label, cls = 'link ext') => '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '<span class="sr-only"> (opens in a new tab)</span></a>';
   const kindLabel = w => w.kind === 'river' ? 'River' : w.kind === 'reservoir' ? 'Reservoir' : 'Lake';
   const pad = n => String(n).padStart(2, '0');
+  // A dam whose newest count is older than this is shown as an old count, not as this week's run.
+  const COUNT_OLD_DAYS = 14;
+  const countIsOld = s => daysBetween(s.through, today()) > COUNT_OLD_DAYS;
   const store = {
     get(k, f) { try { return localStorage.getItem('orff-concept.' + k) || f; } catch { return f; } },
     set(k, v) { try { localStorage.setItem('orff-concept.' + k, v); } catch {} }
   };
   let origin = store.get('origin', packet.defaultOrigin);
+  let wireStopped = store.get('wire', '') === 'stopped';
   const mapsRoute = dest => 'https://www.google.com/maps/dir/?' + new URLSearchParams({api: '1', origin, destination: dest, travelmode: 'driving'});
 
   // A newer WDFW creel report from data/auto-reports.js stands in for the record's report; the score formula decides which.
@@ -162,7 +166,8 @@
     const counts = window.ORFF_COUNTS?.stations || {}, meta = window.ORFF_COUNT_STATIONS?.stations || {};
     for (const code of ['BON', 'TDA', 'WFF']) {
       const s = counts[code];
-      if (!s) continue;
+      // The wire is for the latest readings; a dam that has not published in weeks stays on the counts page only.
+      if (!s || countIsOld(s)) continue;
       // Every seven-day count says which seven days, since each dam reports on its own schedule.
       for (const k of ['coho', 'chinook', 'steelhead']) {
         const v = s.species[k];
@@ -178,7 +183,12 @@
     if (week.length) items.push('<b>' + week.length + '</b> ' + (week.length === 1 ? 'water' : 'waters') + ' <span>on ODFW’s trout stocking plan for the week of ' + fmtDate(mon) + '</span>');
     if (!items.length) return '';
     const list = items.map(i => '<li><i class="dot" aria-hidden="true"></i>' + i + '</li>').join('');
-    return '<div class="wire" id="wire" role="region" aria-label="Latest readings"><div class="wire-track"><ul>' + list + '</ul><ul aria-hidden="true">' + list + '</ul></div></div>';
+    // The readings scroll on their own, so a button stops them (WCAG 2.2.2). Pressed means stopped; the choice is remembered.
+    return '<div class="wire' + (wireStopped ? ' stopped' : '') + '" id="wire" role="region" aria-label="Latest readings">' +
+      '<button type="button" class="wire-toggle" id="wire-toggle" aria-pressed="' + wireStopped + '"><span class="sr-only">Pause the moving readings</span>' +
+      '<svg class="icon i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M8.5 5.5v13M15.5 5.5v13"/></svg>' +
+      '<svg class="icon i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75" d="M8 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2A.8.8 0 0 0 8 5.8Z"/></svg></button>' +
+      '<div class="wire-view"><div class="wire-track"><ul>' + list + '</ul><ul aria-hidden="true">' + list + '</ul></div></div></div>';
   }
 
   // One concrete reason to go, from the input that says most about a short-listed water today.
@@ -226,7 +236,8 @@
 
   function counts() {
     const data = window.ORFF_COUNTS?.stations || {}, meta = window.ORFF_COUNT_STATIONS?.stations || {};
-    const codes = ['BON', 'TDA', 'WFF'].filter(c => data[c]);
+    // Dams with a current count come first; one that has not published in weeks moves to the end and says so.
+    const codes = ['BON', 'TDA', 'WFF'].filter(c => data[c]).sort((a, b) => countIsOld(data[a]) - countIsOld(data[b]));
     const head = '<div class="section-head"><div><p class="eyebrow">Fish counts · Columbia River DART</p><h1 id="ct-h" class="display h-section" data-split tabindex="-1">Are the fish <em>in the river</em> yet?</h1></div>' +
       '<p class="lede" data-reveal>Adult salmon and steelhead counted climbing the ladders, updated every morning. Counts show run timing, not how many fish are being caught.</p></div>';
     let body;
@@ -236,8 +247,9 @@
       body = '<div class="stations">' + codes.map(code => {
         const s = data[code], m = meta[code] || {name: code};
         const keys = ['chinook', 'coho', 'steelhead'].filter(k => s.species[k]);
-        const week = keys.reduce((t, k) => t + s.species[k].last7, 0);
-        return '<article class="station" data-reveal><h2>' + esc(m.name) + '</h2><p class="meta">' + esc(m.river || '') + ' · through ' + time(s.through) + '</p>' +
+        const week = keys.reduce((t, k) => t + s.species[k].last7, 0), old = countIsOld(s);
+        return '<article class="station' + (old ? ' is-old' : '') + '" data-reveal><h2>' + esc(m.name) + '</h2><p class="meta">' + esc(m.river || '') + ' · through ' + time(s.through) + '</p>' +
+          (old ? '<p class="old-flag">' + icon('info-circle-linear') + 'No new count since ' + fmtDate(s.through) + '</p>' : '') +
           '<p class="big-count num" data-count="' + week + '">' + num(week) + '</p><p class="big-label">adult Chinook, coho and steelhead in the 7 days to ' + fmtDate(s.through) + '</p>' +
           '<ul class="runs">' + keys.map(k => {
             const v = s.species[k], max = Math.max(v.ytd, v.last_year_ytd || 0) || 1;
@@ -264,21 +276,27 @@
       '<div class="seg" role="group" aria-label="Water type">' + [['all', 'All'], ['river', 'Rivers'], ['lake', 'Lakes']].map(([v, l]) => '<button type="button" data-kind="' + v + '" aria-pressed="' + (dir.kind === v) + '">' + l + '</button>').join('') + '</div>' +
       '<label><span class="sr-only">Region</span><select class="select" id="region"><option value="all">All regions</option>' + regions.map(r => '<option' + (dir.region === r ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select></label>' +
       '<label><span class="sr-only">Sort</span><select class="select" id="sort">' + [['fresh', 'Freshest report'], ['score', 'Best score'], ['name', 'A to Z']].map(([v, l]) => '<option value="' + v + '"' + (dir.sort === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-      '</div><p class="result-count" id="result-count" role="status" aria-live="polite"></p><ul class="rows" id="rows"></ul></div></section>';
+      '</div><p class="result-count" id="result-count" role="status" aria-live="polite"></p>' +
+      // Column names for sighted readers; each row's link already reads its cells in order, with the score labelled.
+      '<div class="rows-head" aria-hidden="true"><span></span><span>Water · reach</span><span>Region · species</span><span>Latest report</span><span class="h-cond">Gauge now</span><span>Score</span><span></span></div>' +
+      '<ul class="rows" id="rows"></ul></div></section>';
   }
   function rowHTML(w, i) {
-    const f = freshness(w), g = gauge(w), s = score(w), notices = w.planning.alerts.length;
+    const f = freshness(w), g = gauge(w), s = score(w), notices = w.planning.alerts.length, posts = anglerFor(w.id);
+    // Each note stays whole (non-breaking spaces): one per line in the narrow report column, in a row on phones.
+    const extras = [notices ? notices + (notices === 1 ? ' notice' : ' notices') : '', posts.length ? 'Angler report ' + fmtDate(posts[0].date) : '']
+      .filter(Boolean).map(t => '<span>' + esc(t).replace(/ /g, '&nbsp;') + '</span>');
     const cond = g.flow ? '<b>' + num(g.flow.latest) + ' cfs' + (g.fah != null ? ' · ' + Math.round(g.fah) + '°F' : '') + '</b><span class="muted">' + esc(g.mon.name) + '</span>'
       : g.stage ? '<b>' + g.stage.latest.toFixed(1) + ' ft stage</b><span class="muted">' + esc(g.mon.name) + '</span>'
       : g.pool ? '<b>Pool ' + g.pool.elev.latest.toFixed(0) + ' ft</b><span class="muted">' + esc(g.pool.name || g.mon.name) + '</span>'
       : '<span class="muted">' + (g.mon?.mode === 'operator' ? 'Operator flow data' : g.mon?.mode === 'historical' ? 'Historical gauge only' : g.mon?.station ? 'No current gauge reading' : 'No live feed') + '</span>';
-    const sc = s.status === 'scored' ? '<span class="mini-score"><span class="sr-only">Score </span>' + s.value + '<i aria-hidden="true"><b style="width:' + s.value + '%"></b></i></span>'
+    const sc = s.status === 'scored' ? '<span class="mini-score"><span class="ms-num"><span class="sr-only">Score </span>' + s.value + '<small>/100</small></span><i aria-hidden="true"><b style="width:' + s.value + '%"></b></i></span>'
       : '<span class="mini-score off">' + (s.status === 'withheld' ? 'Score held for rules' : s.status === 'unavailable' ? 'Score unavailable' : 'Not enough to score') + '</span>';
     return '<li class="row"><a href="#/water/' + esc(w.id) + '">' +
       '<span class="idx" aria-hidden="true">' + pad(i + 1) + '</span>' +
       '<span class="name">' + esc(w.name) + '<small class="muted">' + esc(w.reach) + '</small></span>' +
       '<span class="cell c-species"><b class="muted">' + esc(w.region) + ' · ' + kindLabel(w) + '</b>' + esc(w.planning.target_species.slice(0, 3).join(', ')) + '</span>' +
-      '<span class="cell c-report"><span class="chip ' + f.cls + '">' + esc(f.text) + '</span>' + (notices ? ' <span class="muted">· ' + notices + (notices === 1 ? ' notice' : ' notices') + '</span>' : '') + (anglerFor(w.id).length ? ' <span class="muted">· Angler report ' + fmtDate(anglerFor(w.id)[0].date) + '</span>' : '') + '</span>' +
+      '<span class="cell c-report"><span class="chip ' + f.cls + '">' + esc(f.text) + '</span>' + (extras.length ? '<span class="c-extras muted">' + extras.join('') + '</span>' : '') + '</span>' +
       '<span class="cell c-cond">' + cond + '</span>' +
       '<span class="c-score">' + sc + '</span>' +
       '<span class="arrow" aria-hidden="true">' + icon('arrow-right-linear') + '</span></a></li>';
@@ -355,13 +373,16 @@
     const inGuide = waters.map(w => ({w, posts: anglerFor(w.id)})).filter(x => x.posts.length)
       .sort((x, y) => (y.posts.some(p => p.scoring) - x.posts.some(p => p.scoring)) || y.posts[0].date.localeCompare(x.posts[0].date));
     const r = a.reviewed || {};
+    const elsewhere = (a.elsewhere || []).filter(e => !guideLakeFor(e.water)).sort((x, y) => y.posts - x.posts || y.latest.localeCompare(x.latest));
     return '<section class="section paper-2" id="anglers" aria-labelledby="an-h"><div class="inner">' +
       '<div class="section-head"><div><p class="eyebrow">Word on the water · ' + fmtDate(a.window_start) + ' to ' + fmtDate(a.checked_on) + '</p><h1 id="an-h" class="display h-section" data-split tabindex="-1">What anglers are <em>posting.</em></h1></div>' +
       '<p class="lede" data-reveal>We read ' + num(r.facebook_posts || 0) + ' posts from public Oregon fishing groups on Facebook and ' + num(r.tiktok_videos || 0) + ' TikTok videos from the last 30 days. Here is what mentioned a real catch or condition. Word of mouth, not verified.</p></div>' +
       '<div class="word-grid"><div><h2 class="word-h">In the guide</h2><ul class="word-list">' + inGuide.map(({w, posts}) =>
         '<li data-reveal><a href="#/water/' + esc(w.id) + '"><strong>' + esc(w.name) + '</strong><span class="muted"> ' + esc(w.reach) + '</span></a><p>' + esc(lead(posts).note) + (lead(posts).where ? ' <span class="muted">(' + esc(lead(posts).where) + ')</span>' : '') + '</p><span class="a-meta">' + fmtDate(lead(posts).date) + '</span></li>').join('') + '</ul></div>' +
-      '<div><h2 class="word-h">Also busy this month</h2><p class="small">Waters anglers talked about that are not in the guide yet.</p><ol class="word-list elsewhere">' + (a.elsewhere || []).filter(e => !guideLakeFor(e.water)).sort((x, y) => y.posts - x.posts || y.latest.localeCompare(x.latest)).map(e =>
-        '<li data-reveal><strong>' + esc(e.water) + '</strong><p>' + esc(e.note) + '</p><span class="a-meta">' + fmtDate(e.latest) + '</span></li>').join('') + '</ol></div></div>' +
+      '<div><h2 class="word-h">Also busy this month</h2><p class="small">Waters anglers talked about that are not in the guide yet.</p>' +
+        (elsewhere.length ? '<ol class="word-list elsewhere">' + elsewhere.map(e =>
+        '<li data-reveal><strong>' + esc(e.water) + '</strong><p>' + esc(e.note) + '</p><span class="a-meta">' + fmtDate(e.latest) + '</span></li>').join('') + '</ol>'
+        : '<p class="word-empty">None this month: every water anglers posted about has its own page in the guide.</p>') + '</div></div>' +
       '<p class="small" style="margin-top:28px">Sources: ' + (a.sources || []).map(x => ext(x.url, x.label)).join(', ') + '.</p></div></section>';
   }
 
@@ -558,6 +579,13 @@
       wireObserver = new IntersectionObserver(([e]) => wireEl.classList.toggle('paused', !e.isIntersecting));
       wireObserver.observe(wireEl);
     }
+    const wireBtn = root.querySelector('#wire-toggle');
+    if (wireEl && wireBtn) wireBtn.addEventListener('click', () => {
+      wireStopped = !wireStopped;
+      wireBtn.setAttribute('aria-pressed', String(wireStopped));
+      wireEl.classList.toggle('stopped', wireStopped);
+      store.set('wire', wireStopped ? 'stopped' : 'moving');
+    });
     if (isHome) mountShader(root);
     if (!motionOK()) return;
     root.querySelectorAll('[data-split]').forEach(split);
