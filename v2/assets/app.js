@@ -377,12 +377,12 @@
     return '<section class="section paper-2" id="anglers" aria-labelledby="an-h"><div class="inner">' +
       '<div class="section-head"><div><p class="eyebrow">Word on the water · ' + fmtDate(a.window_start) + ' to ' + fmtDate(a.checked_on) + '</p><h1 id="an-h" class="display h-section" data-split tabindex="-1">What anglers are <em>posting.</em></h1></div>' +
       '<p class="lede" data-reveal>We read ' + num(r.facebook_posts || 0) + ' posts from public Oregon fishing groups on Facebook and ' + num(r.tiktok_videos || 0) + ' TikTok videos from the last 30 days. Here is what mentioned a real catch or condition. Word of mouth, not verified.</p></div>' +
-      '<div class="word-grid"><div><h2 class="word-h">In the guide</h2><ul class="word-list">' + inGuide.map(({w, posts}) =>
-        '<li data-reveal><a href="#/water/' + esc(w.id) + '"><strong>' + esc(w.name) + '</strong><span class="muted"> ' + esc(w.reach) + '</span></a><p>' + esc(lead(posts).note) + (lead(posts).where ? ' <span class="muted">(' + esc(lead(posts).where) + ')</span>' : '') + '</p><span class="a-meta">' + fmtDate(lead(posts).date) + '</span></li>').join('') + '</ul></div>' +
-      '<div><h2 class="word-h">Also busy this month</h2><p class="small">Waters anglers talked about that are not in the guide yet.</p>' +
-        (elsewhere.length ? '<ol class="word-list elsewhere">' + elsewhere.map(e =>
+      // With waters outside the guide, two columns; without, one list across the page and a line saying so.
+      '<div class="word-grid' + (elsewhere.length ? '' : ' single') + '"><div><h2 class="word-h">In the guide</h2><ul class="word-list">' + inGuide.map(({w, posts}) =>
+        '<li data-reveal><a href="#/water/' + esc(w.id) + '"><strong>' + esc(w.name) + '</strong><span class="muted"> ' + esc(w.reach) + '</span></a><p>' + esc(lead(posts).note) + (lead(posts).where ? ' <span class="muted">(' + esc(lead(posts).where) + ')</span>' : '') + '</p><span class="a-meta">' + fmtDate(lead(posts).date) + '</span></li>').join('') + '</ul>' +
+        (elsewhere.length ? '</div><div><h2 class="word-h">Also busy this month</h2><p class="small">Waters anglers talked about that are not in the guide yet.</p><ol class="word-list elsewhere">' + elsewhere.map(e =>
         '<li data-reveal><strong>' + esc(e.water) + '</strong><p>' + esc(e.note) + '</p><span class="a-meta">' + fmtDate(e.latest) + '</span></li>').join('') + '</ol>'
-        : '<p class="word-empty">None this month: every water anglers posted about has its own page in the guide.</p>') + '</div></div>' +
+        : '<p class="word-empty">Nothing outside the guide this month: every water anglers posted about has its own page.</p>') + '</div></div>' +
       '<p class="small" style="margin-top:28px">Sources: ' + (a.sources || []).map(x => ext(x.url, x.label)).join(', ') + '.</p></div></section>';
   }
 
