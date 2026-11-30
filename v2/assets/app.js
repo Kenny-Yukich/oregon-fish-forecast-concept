@@ -641,14 +641,24 @@
 
   function mountShader(root) {
     const plate = root.querySelector('#plate');
-    if (!plate || reduced.matches || location.protocol === 'file:') return;
+    // The river is decoration: no shader under reduced motion or when the visitor asked to save data.
+    if (!plate || reduced.matches || navigator.connection?.saveData || location.protocol === 'file:') return;
     try {
       const c = document.createElement('canvas');
       if (!(c.getContext('webgl2') || c.getContext('webgl'))) return;
     } catch { return; }
-    let cancelled = false;
-    stopRiver = () => { cancelled = true; };
-    import(riverURL).then(m => { if (!cancelled) stopRiver = m.mountRiver(plate); }).catch(() => {});
+    // Three.js (about 166 KB compressed) waits until the page is idle and the artwork is near the screen,
+    // so it never competes with the search box, the short list or the data for the first paint.
+    let cancelled = false, io = null;
+    stopRiver = () => { cancelled = true; io?.disconnect(); };
+    const load = () => import(riverURL).then(m => { if (!cancelled) stopRiver = m.mountRiver(plate); }).catch(() => {});
+    const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, {timeout: 2000}) : setTimeout(fn, 600));
+    idle(() => {
+      if (cancelled) return;
+      if (!('IntersectionObserver' in window)) { load(); return; }
+      io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, {rootMargin: '200px'});
+      io.observe(plate);
+    });
   }
 
   /* ---------- Router ---------- */

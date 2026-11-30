@@ -2,7 +2,10 @@
    Forest ink and river paper, taken from the supplied artwork. Fraunces for the voice, Instrument Sans
    for reading, JetBrains Mono for every number that came from a source. */
 :root {
+  color-scheme: light;
+  /* --ink is the ink colour on paper; it turns light in dark mode. --forest is the dark surface colour in both. */
   --ink: oklch(30.56% 0.0641 163.5);
+  --forest: oklch(30.56% 0.0641 163.5);
   --ink-deep: oklch(21% 0.045 166);
   --ink-soft: oklch(38% 0.06 163);
   --paper: oklch(97.4% 0.012 95);
@@ -172,12 +175,12 @@ main:focus, [tabindex="-1"]:focus { outline: none; }
 .eddy-try .ask-chip { min-height: 40px; }
 
 /* ---------- Live wire ---------- */
-.wire { display: flex; align-items: stretch; background: var(--ink); color: var(--on-ink); border-top: 1px solid var(--line-ink); }
+.wire { display: flex; align-items: stretch; background: var(--forest); color: var(--on-ink); border-top: 1px solid var(--line-ink); }
 .wire-view { flex: 1; min-width: 0; overflow: hidden; }
 .wire-track { display: flex; width: max-content; animation: wire 70s linear infinite; }
 /* Stopped off screen, by the pause button, under a pointer, or while the button has keyboard focus. */
 .wire.paused .wire-track, .wire.stopped .wire-track, .wire:hover .wire-track, .wire:focus-within .wire-track { animation-play-state: paused; }
-.wire-toggle { flex: none; display: grid; place-items: center; width: 56px; min-height: 44px; border: 0; border-right: 1px solid var(--line-ink); background: var(--ink); color: var(--on-ink); cursor: pointer; transition: background-color .2s, color .2s; }
+.wire-toggle { flex: none; display: grid; place-items: center; width: 56px; min-height: 44px; border: 0; border-right: 1px solid var(--line-ink); background: var(--forest); color: var(--on-ink); cursor: pointer; transition: background-color .2s, color .2s; }
 .wire-toggle:hover { background: var(--ink-soft); color: var(--sun); }
 .wire-toggle:focus-visible { outline-offset: -5px; }
 .wire-toggle .icon { width: 20px; height: 20px; }
@@ -195,7 +198,7 @@ main:focus, [tabindex="-1"]:focus { outline: none; }
 .section > .inner { max-width: var(--max); margin: 0 auto; }
 .section-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: end; margin-bottom: clamp(48px, 6vw, 88px); }
 .section-head .lede { margin: 0; justify-self: end; }
-.section.ink { background: var(--ink); color: var(--on-ink); }
+.section.ink { background: var(--forest); color: var(--on-ink); }
 .section.ink .display em { color: var(--sun); }
 .section.ink .lede, .section.ink .eyebrow { color: var(--on-ink-muted); }
 .section.paper-2 { background: var(--paper-2); }
@@ -272,8 +275,8 @@ main:focus, [tabindex="-1"]:focus { outline: none; }
 .list-all:hover .icon { transform: translateX(4px); }
 .picks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
 .pick-row a { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 44px; gap: 28px; align-items: center; padding: 22px 8px; border-bottom: 1px solid var(--line); text-decoration: none; isolation: isolate; transition: color .35s; }
-.pick-row a::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease); z-index: -1; border-radius: 4px; }
-.pick-row a:hover, .pick-row a:focus-visible { color: var(--paper); }
+.pick-row a::before { content: ''; position: absolute; inset: 0; background: var(--forest); transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease); z-index: -1; border-radius: 4px; }
+.pick-row a:hover, .pick-row a:focus-visible { color: var(--on-ink); }
 .pick-row a:hover::before, .pick-row a:focus-visible::before { transform: scaleY(1); }
 .p-place, .p-verdict { display: grid; gap: 6px; justify-items: start; }
 .p-name { font: 400 clamp(1.45rem, 2.3vw, 2.1rem)/1.05 var(--display); letter-spacing: -0.02em; }
@@ -320,19 +323,19 @@ main:focus, [tabindex="-1"]:focus { outline: none; }
 .row a, .rows-head { display: grid; grid-template-columns: 48px minmax(0, 2.1fr) minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 1.1fr) 96px 44px; gap: 20px; }
 .rows-head { padding: 4px 8px 10px; font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .row a { position: relative; align-items: center; padding: 22px 8px; border-bottom: 1px solid var(--line); text-decoration: none; isolation: isolate; transition: color .35s; }
-.row a::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease); z-index: -1; border-radius: 4px; }
-.row a:hover, .row a:focus-visible { color: var(--paper); }
+.row a::before { content: ''; position: absolute; inset: 0; background: var(--forest); transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease); z-index: -1; border-radius: 4px; }
+.row a:hover, .row a:focus-visible { color: var(--on-ink); }
 .row a:hover::before, .row a:focus-visible::before { transform: scaleY(1); }
 .row a:hover .muted, .row a:focus-visible .muted, .row a:hover .idx, .row a:focus-visible .idx,
 .row a:hover .chip.none, .row a:focus-visible .chip.none, .row a:hover .mini-score.off, .row a:focus-visible .mini-score.off { color: var(--on-ink-muted); }
 .row .idx { font: 400 13px var(--mono); color: var(--muted); }
-.row .name { font: 400 clamp(1.4rem, 2.2vw, 2rem)/1.05 var(--display); letter-spacing: -0.02em; }
+.row .name { font: 400 clamp(1.4rem, 2.2vw, 2rem)/1.2 var(--display); letter-spacing: -0.02em; }
 .row .name small { display: block; font: 400 14px/1.3 var(--sans); letter-spacing: 0; margin-top: 6px; }
 .row .cell { font-size: 14px; line-height: 1.4; }
 .row .cell b { display: block; font: 400 13px var(--mono); }
 .muted { color: var(--muted); transition: color .35s; }
 .chip { display: inline-block; white-space: nowrap; font: 500 13px/1 var(--mono); padding: 6px 9px; border-radius: 999px; background: var(--paper-2); color: var(--ink); }
-.chip.fresh { background: var(--good); }
+.chip.fresh { background: var(--good); color: var(--ink-deep); }
 .chip.stale { background: var(--paper-3); color: var(--muted); }
 .chip.none { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
 .c-extras { display: block; margin-top: 6px; }
@@ -467,7 +470,7 @@ html:not(.no-eddy) .footer { padding-bottom: 108px; }
 .confidence .conf-cover { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .aside { display: grid; gap: 14px; align-content: start; }
 .card { padding: 26px; border-radius: var(--radius); background: var(--paper-2); }
-.card.ink { background: var(--ink); color: var(--on-ink); }
+.card.ink { background: var(--forest); color: var(--on-ink); }
 .card h2 { font: 400 1.6rem/1.1 var(--display); letter-spacing: -0.015em; margin: 0 0 14px; }
 .card p { margin: 0 0 12px; font-size: 15px; }
 .card.ink p, .card.ink .small { color: var(--on-ink-muted); }
@@ -517,7 +520,7 @@ html:not(.no-eddy) .footer { padding-bottom: 108px; }
 .ask-panel { position: fixed; right: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); z-index: 60; width: min(440px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 112px)); display: flex; flex-direction: column; background: var(--paper); color: var(--text); border-radius: var(--radius); overflow: hidden; box-shadow: 0 30px 80px -20px color-mix(in oklch, var(--ink-deep) 60%, transparent), 0 0 0 1px var(--line); opacity: 0; transform: translateY(16px) scale(.98); transform-origin: bottom right; transition: opacity .3s var(--ease), transform .45s var(--ease); }
 .ask-panel.in { opacity: 1; transform: none; }
 .ask-panel[hidden] { display: none; }
-.ask-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 18px 24px; background: var(--ink); color: var(--on-ink); }
+.ask-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 18px 24px; background: var(--forest); color: var(--on-ink); }
 .ask-head .eyebrow { margin: 0 0 8px; font-size: 12px; }
 .ask-head h2 { font-size: 2rem; line-height: 1; }
 .ask-head-actions { display: flex; align-items: center; gap: 6px; }
@@ -537,7 +540,7 @@ html:not(.no-eddy) .footer { padding-bottom: 108px; }
 .ask-link { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .ask-link:hover { color: var(--river-deep); }
 .from-user { align-self: flex-end; }
-.from-user .ask-body { background: var(--ink); color: var(--on-ink); border-bottom-right-radius: 6px; }
+.from-user .ask-body { background: var(--forest); color: var(--on-ink); border-bottom-right-radius: 6px; }
 .from-guide .ask-body { background: var(--paper-2); border-bottom-left-radius: 6px; }
 .ask-intro .ask-body { background: transparent; border: 1px solid var(--line); color: var(--muted); }
 .ask-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -574,7 +577,7 @@ html:not(.no-eddy) .footer { padding-bottom: 108px; }
 .ask-welcome .ask-body { background: color-mix(in oklch, var(--sun) 22%, var(--paper)); }
 .ask-buy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .ask-buy-row .ask-buy-main { margin-top: 0; }
-.ask-buy-alt { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink-deep); font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color .2s; }
+.ask-buy-alt { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color .2s; }
 .ask-buy-alt:hover { background: var(--paper-2); }
 .ask-buy-alt:disabled { opacity: .6; cursor: progress; }
 .ask-buy small { font-weight: 500; font-size: 12.5px; }
@@ -714,6 +717,25 @@ html:not(.no-eddy) .footer { padding-bottom: 108px; }
   .next a + a { border-left: 0; border-top: 1px solid var(--line); text-align: left; }
   .footer-cols { grid-template-columns: 1fr; }
   .wire li { padding: 14px 20px; }
+}
+/* ---------- Dark mode ----------
+   Night on the river: the paper turns to deep forest and the ink to a pale green, so every rule written against
+   --paper and --ink follows. Forest surfaces (counts, the method principles, the wire, the access card) and the
+   ink-deep hero and footer keep their colour; score chips and sun buttons stay light with dark text. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: oklch(17.5% 0.022 165);
+    --paper-2: oklch(21% 0.026 165);
+    --paper-3: oklch(27% 0.03 165);
+    --text: oklch(92% 0.018 120);
+    --ink: oklch(91% 0.045 145);
+    --muted: oklch(76% 0.03 155);
+    --river-deep: oklch(77% 0.11 255);
+    --alert-ink: oklch(80% 0.12 55);
+  }
+  /* The paper sections now sit darker than forest, so forest bands read as raised panels: give them an edge. */
+  .section.ink { border-block: 1px solid var(--line-ink); }
 }
 /* The smallest phones: the Search button names the box, so the magnifier gives its room to the placeholder. */
 @media (max-width: 380px) { .hero-search > .icon { display: none; } }

@@ -28,10 +28,15 @@ Run `node scripts/stamp-assets.mjs`. It stamps each stylesheet and script addres
 - `prefers-reduced-motion: reduce`: no Lenis, no scroll-triggered motion, no shader, no marquee animation. Final states render immediately.
 - No JavaScript: the hero, artwork and footer render, with a note linking the classic site and `waters.json`.
 - The shader pauses offscreen and in hidden tabs, caps pixel ratio at 1.5, handles context loss, and is skipped on `file://` (ES modules need a server). The page still works from `file://` without it.
+- Three.js loads only when the browser is idle and the artwork is within 200px of the screen, and not at all when the visitor has Save-Data on.
+
+## Dark mode
+
+`prefers-color-scheme: dark` turns the paper to deep forest and the ink to a pale green (tokens in `site.css`, documented in `brand-spec.md`). Dark panels use `--forest`, which never changes, so they stay dark in both themes. The river illustration and fish mark have transparent backgrounds, so they sit on either paper.
 
 ## Assets
 
-- Artwork: the two supplied Oregon Fish Forecast WebP files, used unchanged from `assets/`.
+- Artwork: the two supplied Oregon Fish Forecast WebP files, used unchanged from `assets/`, plus `weather-fish-mark.webp`, the fish mark resized to 174 × 84 for the header and favicon (7.6 KB instead of 49 KB).
 - Icons: Solar by 480 Design via Iconify (`@iconify-json/solar`), CC BY 4.0, inlined in `assets/icons.js`.
 - Fonts: Fraunces, Instrument Sans, JetBrains Mono from Google Fonts, with system fallbacks.
 - Libraries are vendored in `vendor/` (see `vendor/README.md`).
