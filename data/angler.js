@@ -7,11 +7,11 @@
    - Posts stay for 30 days. `elsewhere` lists waters anglers talked about that are not in the guide yet.
    - `read_log` counts the posts read, by the day they were posted; `reviewed` is the total for the last 30 days. */
 window.ORFF_ANGLER = {
-  "checked_on": "2026-11-23",
-  "window_start": "2026-10-24",
+  "checked_on": "2026-11-30",
+  "window_start": "2026-10-31",
   "reviewed": {
-    "facebook_posts": 358,
-    "tiktok_videos": 29
+    "facebook_posts": 345,
+    "tiktok_videos": 30
   },
   "sources": [
     {
@@ -78,18 +78,6 @@ window.ORFF_ANGLER = {
         "url": "https://www.facebook.com/groups/1552453421736697/permalink/4443300239318653/"
       }
     ],
-    "odell-lake-princess-creek": [
-      {
-        "date": "2026-10-30",
-        "platform": "Facebook",
-        "kind": "mention",
-        "where": "Odell Lake, section not stated",
-        "note": "Angler shared photos from a recent outing on Odell Lake without details on catch.",
-        "signal": "neutral",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/1552453421736697/permalink/4429063904075620/"
-      }
-    ],
     "lake-billy-chinook-crooked-arm": [
       {
         "date": "2026-11-01",
@@ -100,16 +88,6 @@ window.ORFF_ANGLER = {
         "signal": "positive",
         "scoring": false,
         "url": "https://www.facebook.com/groups/474041098053000/permalink/1400997785357322/"
-      },
-      {
-        "date": "2026-10-30",
-        "platform": "Facebook",
-        "kind": "conditions",
-        "where": "Lake Billy Chinook, arm not stated",
-        "note": "Kokanee were jumping everywhere in the evening and the lake surface was glassy calm.",
-        "signal": "neutral",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1399129638877470/"
       }
     ],
     "lower-deschutes-warm-springs-trout-creek": [
@@ -122,16 +100,6 @@ window.ORFF_ANGLER = {
         "signal": "positive",
         "scoring": true,
         "url": "https://www.tiktok.com/@kennyyukich/video/7705560605050064159"
-      },
-      {
-        "date": "2026-10-26",
-        "platform": "Facebook",
-        "kind": "guide",
-        "where": "Lower Deschutes, section not stated",
-        "note": "An outfitter says trout fishing continues to be good on the Lower Deschutes.",
-        "signal": "positive",
-        "scoring": true,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1394962185960882/"
       }
     ],
     "crooked-river-opal-springs": [
@@ -189,6 +157,18 @@ window.ORFF_ANGLER = {
         "scoring": false,
         "url": "https://www.tiktok.com/@outdoorguy35/video/7703260227830828302"
       }
+    ],
+    "middle-deschutes-culver": [
+      {
+        "date": "2026-11-28",
+        "platform": "TikTok",
+        "kind": "catch",
+        "where": "Cline Falls near Redmond, upstream of this reach",
+        "note": "Angler fished fast water at Cline Falls, lost two lures and caught nothing; easy access and good wading.",
+        "signal": "negative",
+        "scoring": false,
+        "url": "https://www.tiktok.com/@kennyyukich/video/7713426014801595662"
+      }
     ]
   },
   "elsewhere": [
@@ -222,41 +202,6 @@ window.ORFF_ANGLER = {
     }
   ],
   "read_log": [
-    {
-      "date": "2026-10-24",
-      "facebook_posts": 18,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-10-25",
-      "facebook_posts": 8,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-10-26",
-      "facebook_posts": 9,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-10-27",
-      "facebook_posts": 12,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-10-28",
-      "facebook_posts": 16,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-10-29",
-      "facebook_posts": 16,
-      "tiktok_videos": 3
-    },
-    {
-      "date": "2026-10-30",
-      "facebook_posts": 14,
-      "tiktok_videos": 0
-    },
     {
       "date": "2026-10-31",
       "facebook_posts": 11,
@@ -374,8 +319,43 @@ window.ORFF_ANGLER = {
     },
     {
       "date": "2026-11-23",
-      "facebook_posts": 11,
+      "facebook_posts": 13,
       "tiktok_videos": 1
+    },
+    {
+      "date": "2026-11-24",
+      "facebook_posts": 10,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-11-25",
+      "facebook_posts": 13,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-11-26",
+      "facebook_posts": 16,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-11-27",
+      "facebook_posts": 11,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-11-28",
+      "facebook_posts": 9,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-11-29",
+      "facebook_posts": 10,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-11-30",
+      "facebook_posts": 9,
+      "tiktok_videos": 3
     }
   ]
 };
