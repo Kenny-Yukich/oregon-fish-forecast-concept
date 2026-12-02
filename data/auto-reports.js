@@ -6,12 +6,12 @@
      They show as notices and never withhold a score.
    - weirs: empty; Washington tributary weirs are outside this guide. */
 window.ORFF_AUTO = {
-  "checked_on": "2026-11-30",
+  "checked_on": "2026-12-02",
   "sources": {
     "wdfw": {
       "url": "https://wdfw.wa.gov/fishing/reports/creel/southwest",
-      "read_on": "2026-11-16",
-      "pdf": "https://wdfw.wa.gov/sites/default/files/2026-11/swwa-fishing-reports-nov-9-15-2026.pdf"
+      "read_on": "2026-12-02",
+      "pdf": "https://wdfw.wa.gov/sites/default/files/2026-12/swwa-fishing-reports-nov-16-22-2026.pdf"
     },
     "odfw_regs": {
       "url": "https://myodfw.com/articles/regulation-updates",
@@ -35,17 +35,6 @@ window.ORFF_AUTO = {
     "nehalem-river-lower": [
       {
         "water_id": "nehalem-river-lower",
-        "summary": "Wild adult Chinook daily limit is one fish with a five fish season limit in the Nehalem River up to Foss Road Bridge.",
-        "effective_from": "2026-07-01",
-        "effective_to": "2026-11-30",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "nehalem-river-lower",
         "summary": "Angling for and retention of all Chinook salmon closes in the Nehalem River and Bay up to Foss Road Bridge.",
         "effective_from": "2026-12-01",
         "effective_to": "2026-12-31",
@@ -57,17 +46,6 @@ window.ORFF_AUTO = {
       }
     ],
     "wilson-river-mills-bridge": [
-      {
-        "water_id": "wilson-river-mills-bridge",
-        "summary": "Wild adult Chinook daily limit is one fish with a five fish aggregate season limit on the Wilson River from Highway 101 to Jordan Creek.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-11-30",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
       {
         "water_id": "wilson-river-mills-bridge",
         "summary": "Angling for and retention of all Chinook salmon closes on the Wilson River from Highway 101 to Jordan Creek.",
@@ -83,17 +61,6 @@ window.ORFF_AUTO = {
     "trask-river-loren": [
       {
         "water_id": "trask-river-loren",
-        "summary": "Wild adult Chinook daily limit is one fish with a five fish aggregate season limit on the Trask River from Highway 101 to the forks.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-11-30",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "trask-river-loren",
         "summary": "Angling for and retention of all Chinook salmon closes on the Trask River from Highway 101 to the forks.",
         "effective_from": "2026-12-01",
         "effective_to": "2026-12-31",
@@ -101,19 +68,6 @@ window.ORFF_AUTO = {
           "Chinook salmon"
         ],
         "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "nestucca-river-pacific-city": [
-      {
-        "water_id": "nestucca-river-pacific-city",
-        "summary": "Wild adult Chinook daily limit is one fish with a two fish aggregate season limit in the Nestucca River and Bay up to First Bridge.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-11-30",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
         "url": "https://myodfw.com/articles/regulation-updates"
       }
     ],
@@ -164,32 +118,6 @@ window.ORFF_AUTO = {
           "Chinook salmon"
         ],
         "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "umpqua-river-elkton": [
-      {
-        "water_id": "umpqua-river-elkton",
-        "summary": "Wild adult Chinook daily limit is one fish with a five fish season limit in the mainstem Umpqua from the jetties to the forks.",
-        "effective_from": "2026-07-01",
-        "effective_to": "2026-11-30",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "north-umpqua-river-glide": [
-      {
-        "water_id": "north-umpqua-river-glide",
-        "summary": "Angling for and retention of steelhead is closed on the North Umpqua from the mouth to below Soda Springs Dam.",
-        "effective_from": "2026-08-10",
-        "effective_to": "2026-11-30",
-        "species": [
-          "Steelhead"
-        ],
-        "kind": "closure",
         "url": "https://myodfw.com/articles/regulation-updates"
       }
     ],
