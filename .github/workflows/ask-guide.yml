@@ -14,6 +14,7 @@ on:
       - 'v2/assets/ask.js'
       - 'assets/ask-config.js'
       - 'data/permits.js'
+      - 'assets/member-preview.js'
       - '.github/workflows/ask-guide.yml'
   pull_request:
     paths:
@@ -22,6 +23,7 @@ on:
       - 'v2/assets/ask.js'
       - 'assets/ask-config.js'
       - 'data/permits.js'
+      - 'assets/member-preview.js'
       - '.github/workflows/ask-guide.yml'
 
 permissions:

@@ -40,7 +40,28 @@
   // Score caps: Excellent needs this many inputs and, on a river, a live flow reading.
   const EXCELLENT_INPUTS = 3, CAP_GOOD = 79, CAP_FAIR = 64;
   const kindOf = w => w.kind === 'river' ? 'river' : 'lake';
-  const species = w => w.planning.score_species || w.planning.target_species;
+  // Species an ODFW closure in effect today shuts on this water (data/auto-reports.js rules). A closed species is never
+  // offered as a target or scored: pages, the score and Eddy all read openSpecies. A closure on "Salmon" covers Chinook
+  // and coho; one on "Chinook salmon" covers any Chinook entry (hatchery, fall, spring) but not a generic "Salmon".
+  const speciesKey = s => { const t = String(s).toLowerCase().replace(/\(.*?\)/g, ' ');
+    return /chinook/.test(t) ? 'chinook' : /coho/.test(t) ? 'coho' : /steelhead/.test(t) ? 'steelhead' : /sturgeon/.test(t) ? 'sturgeon'
+      : /salmon/.test(t) ? 'salmon' : t.replace(/\b(hatchery|wild)\b/g, ' ').replace(/\s+/g, ' ').trim(); };
+  const covers = (rule, target) => rule === target || (rule === 'salmon' && (target === 'chinook' || target === 'coho'));
+  function closures(w, t = today()) {
+    return (window.ORFF_AUTO?.rules?.[w.id] || []).filter(r => r.kind === 'closure' && r.effective_from <= t && (!r.effective_to || t <= r.effective_to));
+  }
+  // [{species, until, summary, url}] for each listed species that a closure in effect shuts.
+  function closedSpecies(w, list = w.planning.target_species, t = today()) {
+    const out = [];
+    for (const s of list) {
+      const r = closures(w, t).find(r => (r.species || []).some(x => covers(speciesKey(x), speciesKey(s))));
+      if (r) out.push({species: s, until: r.effective_to, summary: r.summary, url: r.url});
+    }
+    return out;
+  }
+  const openSpecies = (w, list = w.planning.target_species, t = today()) => { const shut = closedSpecies(w, list, t).map(c => c.species); return list.filter(s => !shut.includes(s)); };
+  const baseSpecies = w => w.planning.score_species || w.planning.target_species;
+  const species = w => openSpecies(w, baseSpecies(w));
 
   // A WDFW creel report read by scripts/fetch-reports.mjs (data/auto-reports.js) stands in for the record's report when it is newer.
   const AUTO_TONE = {positive: 80, mixed: 55, negative: 30, neutral: 55};
@@ -188,7 +209,10 @@
     if (noticeActive && !p.score_species) return {status: 'withheld', reason: p.score_notice + (p.score_notice_until ? ' The notice runs through ' + short(p.score_notice_until) + '.' : '')};
     if (noticeActive && p.score_species) notes.push(p.score_species_note || 'Scored for ' + p.score_species.join(' and ') + ' only.');
     if (p.score_notice && !noticeActive) notes.push('The closure listed through ' + short(p.score_notice_until) + ' has ended. Confirm the reopening with the source before fishing.');
-    if (activeRule(w, t)) notes.push('An in-season rule change applies here. Check it before you go.');
+    const shut = closedSpecies(w, baseSpecies(w), t);
+    if (shut.length && shut.length === baseSpecies(w).length) return {status: 'withheld', reason: 'ODFW has closed angling for ' + shut.map(c => c.species).join(' and ') + ' here' + (shut[0].until ? ' through ' + short(shut[0].until) : '') + ', so there is nothing open to score.'};
+    if (shut.length) notes.push('Scored without ' + shut.map(c => c.species).join(' and ') + ': closed by ODFW' + (shut[0].until ? ' through ' + short(shut[0].until) : '') + '.');
+    else if (activeRule(w, t)) notes.push('An in-season rule change applies here. Check it before you go.');
     const found = kind === 'river' ? [reportTone(w), runStrength(w), conditions(w), reportFreshness(w), stocking(w)] : [stocking(w), reportTone(w), reportFreshness(w)];
     const field = fieldCheck(w);
     const factors = [...found.filter(Boolean).map(f => ({...f, label: LABELS[f.key], weight: WEIGHTS[kind][f.key]})), ...(field ? [{...field, label: LABELS.field, weight: FIELD_WEIGHT[kind]}] : [])];
@@ -221,5 +245,5 @@
   }
   const formula = kind => Object.entries(WEIGHTS[kind]).map(([k, v]) => LABELS[k].toLowerCase() + ' ' + Math.round(v * 100) + '%').join(', ');
 
-  window.ORFFPreview = {get on() { return on; }, set, score, formula, autoReport};
+  window.ORFFPreview = {get on() { return on; }, set, score, formula, autoReport, closedSpecies, openSpecies, scoreSpecies: species};
 })();
