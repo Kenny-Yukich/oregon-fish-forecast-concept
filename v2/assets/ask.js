@@ -481,7 +481,7 @@
             if (msg.type === 'text') { text += msg.text; out.classList.remove('pending'); body.innerHTML = format(text); scrollDown(); }
             else if (msg.type === 'search') { if (!text) { out.classList.remove('pending'); body.innerHTML = '<p class="ask-searching">Checking official sites…</p>'; status.textContent = 'Eddy is checking official sites.'; } }
             else if (msg.type === 'sources') sources = Array.isArray(msg.sources) ? msg.sources : [];
-            else end = msg;
+            else { end = msg; if (msg.type === 'error' && Number.isFinite(msg.remaining) && plan) { plan.remaining = msg.remaining; renderPlan(); } }
           }
         }
       }

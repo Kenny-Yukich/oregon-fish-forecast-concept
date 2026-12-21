@@ -257,7 +257,8 @@ export function createAskHandler({
     }
     if (!perVisitor(clientIp(request))) return json(429, 'That’s a lot of questions in a short time. Wait a few minutes and try again.', headers);
     if (!overall('all')) return json(429, 'Eddy has had a busy hour. Try again later.', headers);
-    try { await access.spend(grant); } catch (e) { console.error('ask: could not count the question:', e.message); }
+    let spent = false;
+    try { await access.spend(grant); spent = true; } catch (e) { console.error('ask: could not count the question:', e.message); }
     const extra = {...(grant.pass ? {'x-eddy-pass': grant.pass} : {}), ...(grant.remaining != null ? {'x-eddy-remaining': String(Math.max(0, grant.remaining - 1))} : {})};
 
     // The web search tool goes with the question unless it is switched off or today's site-wide cap is spent.
@@ -304,7 +305,11 @@ export function createAskHandler({
         } catch (e) {
           if (abort.signal.aborted) { controller.close(); return; }
           console.error('ask: Claude request failed:', e instanceof Anthropic.APIError ? e.status + ' ' + e.message : e.message);
-          send({type: 'error', message: friendly(e)});
+          // No answer was given, so the question is handed back and the page is told its count did not change.
+          if (spent) {
+            try { await access.refund?.(grant); spent = false; } catch (err) { console.error('ask: could not hand the question back:', err.message); }
+          }
+          send({type: 'error', message: friendly(e), ...(!spent && grant.remaining != null ? {remaining: grant.remaining} : {})});
         }
         controller.close();
       },
