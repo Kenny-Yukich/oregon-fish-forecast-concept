@@ -71,7 +71,7 @@ export function readPass(token, secret) {
 /* ---------- Daily counts ---------- */
 export function memoryUsage() {
   const counts = new Map();
-  return {get: async key => counts.get(key) || 0, add: async key => { counts.set(key, (counts.get(key) || 0) + 1); }};
+  return {get: async key => counts.get(key) || 0, add: async (key, n = 1) => { counts.set(key, Math.max(0, (counts.get(key) || 0) + n)); }};
 }
 // Netlify Blobs store. Read-then-write, so two questions at the same instant can count once; that only errs by a question.
 export function blobUsage(getStore) {
@@ -79,7 +79,7 @@ export function blobUsage(getStore) {
   const s = () => (store ||= getStore());
   return {
     get: async key => Number(await s().get(key)) || 0,
-    add: async key => { const n = Number(await s().get(key)) || 0; await s().set(key, String(n + 1)); }
+    add: async (key, by = 1) => { const n = Number(await s().get(key)) || 0; await s().set(key, String(Math.max(0, n + by))); }
   };
 }
 
@@ -172,12 +172,14 @@ export function createAccess({ownerHash = null, stripe = null, passSecret = null
     return {kind: 'free', billing, id, limit: plan.freePerDay, used, remaining, expired};
   }
 
-  async function spend(grant) {
-    if (grant.kind === 'paid') await usage.add(key('paid', grant.id));
-    else if (grant.kind === 'free' && grant.id) await Promise.all([usage.add(key('free', grant.id)), usage.add(key('free', 'all'))]);
+  async function spend(grant, by = 1) {
+    if (grant.kind === 'paid') await usage.add(key('paid', grant.id), by);
+    else if (grant.kind === 'free' && grant.id) await Promise.all([usage.add(key('free', grant.id), by), usage.add(key('free', 'all'), by)]);
   }
+  // Gives a question back when Eddy could not answer it, so a server or API failure does not cost the visitor.
+  const refund = grant => spend(grant, -1);
 
-  return {billing, plan, check, spend, passFor, testMode: !!stripe?.testMode, LIVE, periodEnd};
+  return {billing, plan, check, spend, refund, passFor, testMode: !!stripe?.testMode, LIVE, periodEnd};
 }
 
 // A fixed-window counter per key, in this process (a brake against bots, not an exact quota).

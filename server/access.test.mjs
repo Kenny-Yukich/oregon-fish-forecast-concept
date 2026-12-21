@@ -161,3 +161,18 @@ test('with free questions switched off (before launch), visitors are offered a p
   const pass = access.passFor({id: 'sub_9', customer: 'cus_9', items: {data: [{current_period_end: DAY / 1000 + 86400 * 30}]}});
   assert.equal((await call(ask, 'POST', {pass})).status, 200, 'pass holders still ask');
 });
+
+test('a question Eddy could not answer is handed back, and the page is told the count did not change', async () => {
+  const access = createAccess({ownerHash: sha256(OWNER), stripe: fakeStripe(), passSecret: SECRET, usage: memoryUsage(), salt: 's', now: () => DAY});
+  const failing = {messages: {stream() {
+    return {async *[Symbol.asyncIterator]() { throw new Error('invalid x-api-key'); }, finalMessage: async () => { throw new Error('unreachable'); }};
+  }}};
+  const ask = createAskHandler({getContext: async () => context, client: failing, allowedOrigins: [SITE], access, onUsage: quiet,
+    perVisitor: rateLimiter({limit: 1000, windowMs: 60000}), overall: rateLimiter({limit: 1000, windowMs: 60000})});
+  const realError = console.error; console.error = quiet;
+  try {
+    const {end} = await readAnswer(await call(ask, 'POST'));
+    assert.deepEqual([end.type, end.remaining], ['error', 3]);
+  } finally { console.error = realError; }
+  assert.equal((await (await call(ask, 'GET')).json()).remaining, 3, 'the failed question did not count');
+});

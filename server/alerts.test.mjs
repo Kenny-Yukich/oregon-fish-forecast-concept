@@ -1,5 +1,6 @@
 // Offline tests for water alerts and the yearly pass. Stand-ins replace Stripe and the email service.
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {loadSite, localSource} from './context.mjs';
 import {factsFor, digest, followables, renderEmail, runAlerts, createAlertsHandler, memoryAlertStore, stopToken, readStopToken, MAX_WATERS} from './alerts.mjs';
@@ -8,9 +9,11 @@ import {createAskHandler} from './ask.mjs';
 
 const g = await loadSite(localSource());
 const TODAY = '2026-11-19', NOW = Date.parse('2026-11-19T16:00:00Z');
+// The score formula reads today's date. Pin it to this file's NOW so scores do not drift with the calendar.
+vm.runInContext('(() => { const R = Date, at = ' + NOW + '; globalThis.Date = class extends R { constructor(...a) { super(...(a.length ? a : [at])); } static now() { return at; } }; })()', g);
 const SECRET = 'test-secret', OWNER = 'owner-code', SITE = 'https://oregonfishforecast.com', STOP = 'https://eddy.example/api/eddy/stop';
 const POND = 's:Junction City Pond';          // 1,000 trout planned for the week of Nov 23 in the checked-in data
-const DESCHUTES = 'lower-deschutes-moody';     // scored Good (70) in the checked-in data
+const DESCHUTES = 'lower-deschutes-moody';     // a positive report and a live gauge: Good or better once the report is recent
 const withRow = (site, row) => ({...site, ORFF_STOCKING: {...site.ORFF_STOCKING, rows: [...site.ORFF_STOCKING.rows, row]}});
 
 function fakeStripe({status = 'active', email = 'guest@example.com'} = {}) {
@@ -40,7 +43,11 @@ const call = (handler, method, path, {key, pass, body, origin = SITE} = {}) => h
 }));
 
 test('facts: stocking a week ahead, a Good score, rules and ODFW report mentions', () => {
-  const f = factsFor(g, [POND, DESCHUTES, 'diamond-lake'], {today: TODAY, now: NOW});
+  // Its report is dated a week before TODAY for this test, so the score does not depend on how old the checked-in report is.
+  const report = g.ORFF_DATA.waters.find(w => w.id === DESCHUTES).planning.report, saved = report.reported_on;
+  report.reported_on = '2026-11-12';
+  let f;
+  try { f = factsFor(g, [POND, DESCHUTES, 'diamond-lake'], {today: TODAY, now: NOW}); } finally { report.reported_on = saved; }
   const pond = f.get(POND).facts;
   assert.equal(pond[0].kind, 'stocking');
   assert.match(pond[0].title, /^1,000 trout planned next week$/);
