@@ -9,10 +9,10 @@ import {fileURLToPath} from 'node:url';
 export const SITE_FILES = [
   'data/waters.js', 'data/monitoring.js', 'data/count-stations.js', 'data/counts.js', 'data/stocking.js',
   'data/stocking-match.js', 'data/conditions.js', 'data/weather.js', 'data/angler.js', 'data/field-checks.js',
-  'data/flow-seasons.js', 'data/auto-reports.js', 'data/odfw-reports.js', 'assets/member-preview.js'
+  'data/flow-seasons.js', 'data/auto-reports.js', 'data/odfw-reports.js', 'data/permits.js', 'assets/member-preview.js'
 ];
 // Files Eddy can do without: a missing one is skipped instead of failing the whole build.
-const OPTIONAL = new Set(['data/odfw-reports.js']);
+const OPTIONAL = new Set(['data/odfw-reports.js', 'data/permits.js']);
 
 // Reads the site files from this checkout.
 export function localSource(root = fileURLToPath(new URL('..', import.meta.url))) {
@@ -143,6 +143,16 @@ function anglerLines(g, w, today) {
   return posts.map(p => 'Angler post (' + p.date + ', ' + p.platform + ', ' + p.kind + (p.where ? ', ' + clean(p.where) : '') + '): ' + clean(p.note));
 }
 
+// Licenses and permits (data/permits.js), the same notes the water page shows, each with its sources and their dates.
+function permitSources(g, keys) {
+  const P = g.ORFF_PERMITS;
+  return (keys || []).map(k => P.sources?.[k]).filter(Boolean).map(x => x.label + (x.updated ? ' (dated ' + x.updated + ')' : '') + ': ' + x.url).join('; ');
+}
+function permitLines(g, w) {
+  const P = g.ORFF_PERMITS, own = P?.waters?.[w.id] || [];
+  return own.map(x => 'Licenses and permits, ' + clean(x.head) + ': ' + clean(x.text) + ' Sources: ' + permitSources(g, x.src) + '.');
+}
+
 function waterBlock(g, w, today) {
   const p = w.planning, out = [];
   out.push('### ' + w.name + ', ' + w.reach);
@@ -153,6 +163,7 @@ function waterBlock(g, w, today) {
   if (r?.reported_on) {
     out.push('Latest report (' + r.reported_on + ', ' + ago(r.reported_on, today) + (a ? ', WDFW creel report for ' + a.period : '') + '): "' + clean(r.summary) + '"' + (r.coverage ? ' Coverage: ' + clean(r.coverage) : '') + (r.url ? ' Source: ' + r.url : ''));
   } else out.push('Latest report: no dated fishing report.' + (r?.summary ? ' Note: "' + clean(r.summary) + '"' + (r.coverage ? ' Coverage: ' + clean(r.coverage) : '') + (r.url ? ' Source: ' + r.url : '') : ''));
+  out.push(...permitLines(g, w));
   for (const n of p.alerts || []) out.push('Notice (' + n.status + '): ' + clean(n.summary) + (n.url ? ' Source: ' + n.url : ''));
   for (const rule of (g.ORFF_AUTO?.rules?.[w.id] || []).filter(x => !x.effective_to || x.effective_to >= today)) {
     out.push('ODFW in-season rule (' + rule.kind + ', ' + rule.effective_from + (rule.effective_to ? ' to ' + rule.effective_to : ', no end date') + '): ' + clean(rule.summary) + ' Source: ' + rule.url);
@@ -190,6 +201,8 @@ function summaryBlock(g, w, today) {
   out.push(...weatherLines(g, w).filter(l => l.startsWith('NWS alert')));
   const posts = anglerLines(g, w, today);
   if (posts.length) out.push(posts.length + (posts.length === 1 ? ' angler post' : ' angler posts') + ' in the last 30 days; latest: ' + trim(posts[0], 170));
+  const own = g.ORFF_PERMITS?.waters?.[w.id] || [];
+  if (own.length) out.push('Licenses and permits for this water: ' + own.map(x => clean(x.head)).join('; ') + ' (full notes in its detail and on its page).');
   out.push('Season: ' + clean(p.seasonal_summary) + '. Access: ' + clean(p.access_summary) + '.');
   return out.join('\n');
 }
@@ -214,6 +227,14 @@ function reachPatterns(w) {
 }
 
 /* ---------- Statewide ---------- */
+function permitsBlock(g) {
+  const P = g.ORFF_PERMITS;
+  if (!P) return '## Licenses and permits\nThe licenses and permits file did not load. Point to ODFW: https://myodfw.com/articles/how-buy-fishing-license';
+  const out = ['## Licenses and permits (every Oregon water; checked ' + P.checked_on + '. The same notes are on every water page under "Licenses and permits". Waters with their own permit notes, such as tribal permits, list them in their summary and detail.)'];
+  for (const x of P.statewide || []) out.push('- ' + clean(x.head) + ': ' + clean(x.text) + ' Sources: ' + permitSources(g, x.src) + '.');
+  return out.join('\n');
+}
+
 function countsBlock(g) {
   const out = ['## Dam counts (adult fish passing upstream; run timing, not catch rates)'];
   for (const [code, data] of Object.entries(g.ORFF_COUNTS?.stations || {})) {
@@ -317,6 +338,8 @@ export function buildContext(g, today = pacificToday()) {
     '',
     '## The ' + waters.length + ' guide waters (summary of each: score, latest report, first notice, gauge, stocking, season, access. Full detail for the waters a question is about comes with the question in <site_detail> tags)',
     waters.map(w => summaryBlock(g, w, today)).join('\n\n'),
+    '',
+    permitsBlock(g),
     '',
     countsBlock(g),
     '',

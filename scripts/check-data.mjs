@@ -37,6 +37,13 @@ for (const check of load('field-checks.js').checks) {
     assert.ok(ids.has(check.water), `Field check has unknown water id ${check.water}`);
   }
 }
+// Licenses and permits: every water note names a guide water, and every note cites sources that exist.
+const permits = load('permits.js');
+checkKeys('Licenses and permits', permits.waters);
+for (const note of [...permits.statewide, ...Object.values(permits.waters).flat()]) {
+  assert.ok(note.head && note.text && note.src?.length, 'Each licenses and permits note needs a head, text and sources');
+  for (const k of note.src) assert.ok(permits.sources[k]?.url?.startsWith('https://'), `Licenses and permits note "${note.head}" cites unknown source ${k}`);
+}
 const countStations = load('count-stations.js');
 checkKeys('Fish-count mappings', countStations.waters);
 for (const links of Object.values(countStations.waters)) {
