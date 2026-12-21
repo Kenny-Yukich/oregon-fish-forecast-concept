@@ -43,6 +43,11 @@ test('a current ODFW line scores the water; the same line past 60 days, or for o
   setup({line: {reported_on: '2030-04-01'}}, s => { assert.equal(s.status, 'insufficient'); assert.match(s.reason, /too old to score/); });
   setup({line: {species: ['winter steelhead']}}, s => assert.equal(s.status, 'insufficient', 'a steelhead line does not score a reach scored for trout'));
 });
+test('a score speaks for the fish ODFW’s line names', () => {
+  const id = 'umpqua-river-elkton', w = water(id);
+  setup({id, st: 'none', line: {species: ['winter steelhead']}}, () => assert.deepEqual([...P.scoredFor(w)].map(s => s.toLowerCase()), ['steelhead']));
+  setup({id, st: 'none', line: null}, () => assert.ok(P.scoredFor(w).length > 1));
+});
 test('a gauge alone never makes a score', () => setup({line: null}, s => assert.equal(s.status, 'insufficient')));
 test('high water caps the score whatever the report and the water temperature say', () => {
   setup({line: {}, flow: 4400}, s => { assert.ok(s.value <= 40, String(s.value)); assert.equal(s.water, 'high'); assert.ok(s.held); assert.match(s.notes[0], /^High water: 4\.4 times/); });

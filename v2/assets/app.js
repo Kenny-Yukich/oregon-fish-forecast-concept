@@ -119,7 +119,7 @@
     .map(c => c.species + ' closed by ODFW' + (c.until ? ' through ' + fmtDate(c.until) : '')).join('; ');
   function speciesWord(w) {
     const groups = [];
-    for (const s of window.ORFFPreview?.scoreSpecies ? window.ORFFPreview.scoreSpecies(w) : w.planning.score_species || w.planning.target_species) {
+    for (const s of window.ORFFPreview?.scoredFor ? window.ORFFPreview.scoredFor(w) : w.planning.score_species || w.planning.target_species) {
       const g = /steelhead/i.test(s) ? 'steelhead' : /chinook|coho|salmon/i.test(s) ? 'salmon' : /kokanee/i.test(s) ? 'kokanee'
         : /trout/i.test(s) ? 'trout' : /bass/i.test(s) ? 'bass' : /whitefish/i.test(s) ? 'whitefish' : s.toLowerCase();
       if (!groups.includes(g)) groups.push(g);
@@ -462,7 +462,7 @@
     const points = p.access_points?.length ? p.access_points : p.access_point ? [{label: p.access_point.label, type: 'Documented access', note: p.access_summary, map_query: p.access_point.map_query}] : [];
     const idx = waters.indexOf(w), prev = waters[(idx - 1 + waters.length) % waters.length], next = waters[(idx + 1) % waters.length];
     const scoreBlock = s.status === 'scored'
-      ? ring(s.value, 150) + '<p><span class="d-for">For ' + esc(speciesWord(w)) + '</span>' + esc(s.label) + ' · <button type="button" class="d-conf" data-jump="b-h">' + esc(s.confidence) + ' confidence</button></p>'
+      ? ring(s.value, 150) + '<p><span class="d-for">For ' + esc(speciesWord(w)) + '</span>' + esc(s.water === 'high' ? 'High water' : s.water === 'up' ? 'Water is up' : s.label) + ' · <button type="button" class="d-conf" data-jump="b-h">' + esc(s.confidence) + ' confidence</button></p>'
       : '<div class="held"><strong>' + (s.status === 'withheld' ? 'Score held' : s.status === 'unavailable' ? 'Score unavailable' : 'Not scored') + '</strong>' + esc(s.reason) + '</div>';
     const rules = rulesFor(w.id), auto = autoReport(w), wdfw = window.ORFF_AUTO?.sources?.wdfw, regs = window.ORFF_AUTO?.sources?.odfw_regs;
     // What someone at the truck needs first: the fish, where to get on the water, and the rule that could end the trip.
@@ -479,7 +479,7 @@
         (more > 0 ? '<button type="button" class="q-more" data-jump="n-h">' + more + ' more ' + (more === 1 ? 'notice' : 'notices') + '</button>' : '') + '</span></dd></div></dl>';
 
     const report = '<section aria-labelledby="r-h"><p class="eyebrow">Latest report</p><h2 id="r-h" class="sr-only">Latest report</h2>' + (auto?.kind === 'odfw'
-      ? '<p class="quote" data-reveal>“' + esc(auto.summary) + '”</p>' +
+      ? '<p class="quote" data-reveal>' + esc(auto.summary) + '</p>' +
         '<div class="quote-meta"><span class="chip ' + f.cls + '">' + esc(cap(window.ORFFPreview.odfwDate(auto, fmtDate))) + '</span>' + ext(auto.url, auto.source) + '</div>' +
         (auto.caution ? '<div class="notice" style="margin-top:24px" data-reveal><div class="notice-label">' + icon('danger-triangle-linear') + (auto.caution_kind === 'hazard' ? 'ODFW warns' : 'ODFW on access') + '</div><p>“' + esc(auto.caution) + '”</p></div>' : '') +
         '<div class="callout" data-reveal><strong>Where this report applies</strong>' + esc(auto.coverage) + ' Picked out automatically from ODFW’s current weekly report, in ODFW’s words.</div>' +

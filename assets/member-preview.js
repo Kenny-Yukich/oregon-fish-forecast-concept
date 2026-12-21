@@ -80,6 +80,12 @@
     const best = [creel, odfw && fits(odfw.species, species(w)) ? odfw : null].filter(x => x?.reported_on).sort((x, y) => y.reported_on.localeCompare(x.reported_on))[0];
     return best && (!r?.reported_on || best.reported_on > r.reported_on) ? best : null;
   }
+  // The fish a score speaks for: the ones ODFW's line names when that line is in the score, otherwise all it could be for.
+  function scoredFor(w) {
+    const a = autoReport(w), all = species(w);
+    const named = a?.kind === 'odfw' && a.species?.length && days(reportDay(a), today()) < TONE_GONE_DAYS ? all.filter(s => fits(a.species, [s])) : [];
+    return named.length ? named : all;
+  }
   // ODFW in-season rules from the same file never withhold a score; an active closure or restriction adds a note.
   const activeRule = (w, t) => (window.ORFF_AUTO?.rules?.[w.id] || []).some(r => (r.kind === 'closure' || r.kind === 'restriction') && r.effective_from <= t && (!r.effective_to || t <= r.effective_to));
 
@@ -277,5 +283,5 @@
   }
   const formula = kind => Object.entries(WEIGHTS[kind]).map(([k, v]) => LABELS[k].toLowerCase() + ' ' + Math.round(v * 100) + '%').join(', ');
 
-  window.ORFFPreview = {get on() { return on; }, set, score, formula, autoReport, odfwDate, reportDay, conditions, closedSpecies, openSpecies, scoreSpecies: species};
+  window.ORFFPreview = {get on() { return on; }, set, score, formula, autoReport, odfwDate, reportDay, conditions, closedSpecies, openSpecies, scoreSpecies: species, scoredFor};
 })();

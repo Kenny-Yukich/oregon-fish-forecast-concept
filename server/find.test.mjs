@@ -30,6 +30,9 @@ test('close spellings find the water or town; nonsense finds nothing', () => {
   assert.deepEqual(ids('zzzzzz'), []);
   assert.deepEqual(ids(''), []);
 });
+test('a fish and a town together list only waters with that fish', () => {
+  for (const q of ['bend trout', 'trout near Bend', 'trout fishing in bend']) { const r = ORFFFind.search(q); assert.equal(r.place, 'Bend', q); assert.ok(r.list.length > 3 && Array.from(r.list).every(x => /trout/i.test(x.w.planning.target_species.join()))); }
+});
 test('names, reaches and species still match as before', () => {
   assert.equal(ids('wickiup')[0], 'wickiup-reservoir');
   assert.ok(ids('kokanee').length > 3 && ids('steelhead').length > 10);

@@ -47,6 +47,13 @@
       if (out.size) return {list: [...out.values()], place, guess: null};
     }
     if (hits.length) return {list: hits.map(h => ({w: h.w, miles: null})), place: null, guess: null};
+    // A fish and a town: "bend trout", "steelhead near maupin".
+    const fish = asked.match(/\b(trout|steelhead|salmon|chinook|coho|kokanee|bass|whitefish|sturgeon|perch)\b/)?.[1];
+    if (fish) {
+      const rest = asked.replace(fish, ' ').replace(/\b(?:fishing|for|near|around|by|in|at)\b/g, ' ').replace(/\s+/g, ' ').trim(), t = towns.find(x => norm(x) === rest);
+      const around = t ? near(t, waters.filter(w => norm(w.planning.target_species.join(' ')).includes(fish))) : [];
+      if (around.length) return {list: around, place: t, guess: null};
+    }
     // Nothing matched as typed: a town spelled closely, then waters whose words are each close to a typed word.
     const town = towns.find(t => { const n = norm(t); return asked.length >= 5 && close(asked, n); });
     if (town) return {list: near(town, waters).map(x => ({w: x.w, miles: x.miles})), place: town, guess: town};
