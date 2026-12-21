@@ -13,6 +13,7 @@ on:
       - '!server/**.md'
       - 'v2/assets/ask.js'
       - 'assets/ask-config.js'
+      - 'data/permits.js'
       - '.github/workflows/ask-guide.yml'
   pull_request:
     paths:
@@ -20,6 +21,7 @@ on:
       - '!server/**.md'
       - 'v2/assets/ask.js'
       - 'assets/ask-config.js'
+      - 'data/permits.js'
       - '.github/workflows/ask-guide.yml'
 
 permissions:

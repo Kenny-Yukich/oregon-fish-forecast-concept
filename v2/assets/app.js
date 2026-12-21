@@ -419,6 +419,19 @@
       '<p class="small">National Weather Service forecast for this spot, read ' + time(new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Los_Angeles'}).format(at), true) + '. ' + ext(page, 'Full forecast') + '</p></div>';
   }
 
+  // Licenses and permits (data/permits.js): this water's own notes first, then what every Oregon water needs.
+  function permitsHTML(w) {
+    const P = window.ORFF_PERMITS;
+    if (!P) return '';
+    const src = keys => (keys || []).map(k => P.sources[k]).filter(Boolean).map(x => ext(x.url, x.label) + (x.updated ? ' <span class="small">(updated ' + fmtDate(x.updated, true) + ')</span>' : '')).join(' · ');
+    const item = x => '<li data-reveal><div class="l-top"><strong>' + esc(x.head) + '</strong></div><p>' + esc(x.text) + '</p><p class="small">' + src(x.src) + '</p></li>';
+    const own = P.waters?.[w.id] || [];
+    return '<section aria-labelledby="pm-h"><h2 id="pm-h" class="d-h" tabindex="-1">Licenses and permits</h2>' +
+      (own.length ? '<ul class="list">' + own.map(item).join('') + '</ul><h3 class="small" style="margin:22px 0 0">Every Oregon water</h3>' : '') +
+      '<ul class="list">' + (P.statewide || []).map(item).join('') + '</ul>' +
+      '<p class="small" style="margin-top:12px">Checked ' + time(P.checked_on, true) + '. Rules and fees change; check ODFW’s current regulations before every trip.</p></section>';
+  }
+
   function waterHTML(w) {
     const p = w.planning, s = score(w), f = freshness(w), g = gauge(w);
     const points = p.access_points?.length ? p.access_points : p.access_point ? [{label: p.access_point.label, type: 'Documented access', note: p.access_summary, map_query: p.access_point.map_query}] : [];
@@ -526,7 +539,7 @@
       '<div class="d-top"><div class="d-name"><p class="eyebrow on-ink">' + esc(w.region) + ' · ' + kindLabel(w) + '</p><h1 class="d-title" data-split tabindex="-1" id="d-title">' + esc(w.name) + '</h1><p class="d-reach">' + esc(w.reach) + '</p></div>' +
       '<div class="d-score">' + scoreBlock + '</div></div>' +
       quick + '<div class="d-follow" data-follow="' + esc(w.id) + '"></div></div></header>' +
-      '<div class="d-body"><div class="inner"><div class="d-main">' + report + notices + river + fish + stock + season + breakdown + '</div>' +
+      '<div class="d-body"><div class="inner"><div class="d-main">' + report + notices + permitsHTML(w) + river + fish + stock + season + breakdown + '</div>' +
       '<aside class="aside" aria-label="Access, weather and sources">' + access + weatherBlock(w) + sources + '</aside></div></div>' +
       '<nav class="next" aria-label="More waters"><a href="#/water/' + esc(prev.id) + '"><small>Previous water</small><strong>' + esc(prev.name) + '</strong></a><a href="#/water/' + esc(next.id) + '"><small>Next water</small><strong>' + esc(next.name) + '</strong></a></nav></article>';
   }

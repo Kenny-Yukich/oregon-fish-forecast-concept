@@ -341,3 +341,13 @@ test('the Netlify settings turn the access code on: EDDY_ACCESS_CODE wins over E
   const open = askHandlerFromEnv({ANTHROPIC_API_KEY: 'x', ORFF_SITE_URL: ''});
   assert.equal((await get(open)).status, 200, 'no code configured: open, as on the local server');
 });
+
+test('licenses and permits reach Eddy: the statewide rules once, and each water\'s own notes in its summary and detail', () => {
+  assert.match(context.text, /## Licenses and permits/);
+  assert.match(context.text, /Everyone 12 and older needs one/);
+  assert.match(context.text, /Licenses and permits for this water: This reach: flies and lures, not fly-only; No tribal permit covers the river/);
+  const metolius = context.detail.get('metolius-river-grandview');
+  assert.match(metolius, /No tribal permit covers the river: Warm Springs tribal permits do not cover the Metolius River/);
+  assert.match(metolius, /Sources: ODFW Central Zone rules \(eRegulations\) \(dated 2026-01-06\): https:\/\/www\.eregulations\.com/);
+  assert.doesNotMatch(context.detail.get('rogue-river-touvelle'), /Licenses and permits,/, 'a water without notes gets only the statewide rules');
+});
