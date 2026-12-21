@@ -168,6 +168,7 @@ Every visitor sees the scores for free. Eddy, the AI assistant, can be sold as a
 - **Rules notices.**
   - A notice withholds the score unless the record lists the species that can still be scored (`score_species`, used for trout on both Lower Deschutes reaches, where steelhead and coho are restricted) or the notice has an end date that has passed (`score_notice_until`).
   - Either way, the notice stays visible.
+- **Report age.** Report tone counts in full for 14 days, then fades in a straight line to neutral (55) by 60 days, for good and slow reports alike. A report 60 or more days old no longer moves the score or counts toward confidence; the breakdown still shows it as "no longer counted". Report freshness is scored separately as before.
 - **Missing inputs.** Missing inputs are skipped and lower confidence, and unverified rule notices lower it too. A water needs at least one input besides gauge readings to be scored.
 - **Undated reports.** Crooked River below Opal Springs has no dated fishing report; missing report inputs remain unavailable.
 - **Where scores appear.** In the directory, a score shows under each water's name, with a **Best score first** sort. Water pages show the score with a breakdown of every input and its source.

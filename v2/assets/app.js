@@ -206,13 +206,16 @@
     return pick.key === 'field' ? 'Field check: ' + pick.display
       : pick.key === 'stock' ? (/^Week of/.test(pick.display) ? 'ODFW stocking, ' + pick.display.replace(/^W/, 'w') : pick.display + ' (ODFW)')
       : pick.key === 'run' ? 'Run at ' + pick.display
-      : pick.key === 'tone' ? pick.display + ' report' + (r?.reported_on ? ', ' + fmtDate(r.reported_on) : '')
+      : pick.key === 'tone' ? (pick.word || pick.display) + ' report' + (r?.reported_on ? ', ' + fmtDate(r.reported_on) : '')
       : pick.key === 'fresh' ? 'Report ' + pick.display
       : pick.display;
   }
   function shortlist() {
+    // One reach per river, its best, so a river with several reaches does not fill the list.
+    const seen = new Set();
     const scored = waters.map(w => ({w, s: score(w), f: freshness(w)})).filter(x => x.s.status === 'scored')
-      .sort((a, b) => b.s.value - a.s.value || a.f.age - b.f.age).slice(0, 5);
+      .sort((a, b) => b.s.value - a.s.value || a.f.age - b.f.age)
+      .filter(({w}) => !seen.has(w.name) && seen.add(w.name)).slice(0, 5);
     if (!scored.length) return '';
     return '<section class="section home-list" id="shortlist" aria-labelledby="sl-h"><div class="inner">' +
       '<div class="list-head"><h2 id="sl-h" class="display h-list" tabindex="-1">This week’s <em>best waters</em></h2>' +
@@ -222,12 +225,14 @@
         // The species note is said by "for trout"; any other note (a rule change, a cap) keeps its first sentence.
         const note = (s.notes || []).filter(n => n !== w.planning.score_species_note).map(n => n.match(/^.*?\.(?=\s|$)/)?.[0] || n)[0] || '';
         const kind = w.planning.score_species ? 'Score for ' : 'Fishing score for ';
+        // The report's date is shown once: skip "Latest report" when the reason line already gives it.
+        const why = whyNow(w, s), rd = latest(w)?.reported_on, old = f.age > 14 && !(rd && why.includes(fmtDate(rd)));
         return '<li class="pick-row"><a href="#/water/' + esc(w.id) + '">' +
           '<span class="p-place"><span class="p-name">' + esc(w.name) + '</span><span class="p-reach">' + esc(w.reach) + '</span></span>' +
           '<span class="p-verdict"><span class="p-line"><span class="p-score num"><span class="sr-only">' + kind + esc(speciesWord(w)) + ': </span>' + s.value + '<i>/100</i></span>' +
           '<span class="p-for" aria-hidden="true">for ' + esc(speciesWord(w)) + '</span></span>' +
-          '<span class="p-why">' + esc(whyNow(w, s)) + '</span>' +
-          (f.age > 14 || note ? '<span class="p-notes">' + (f.age > 14 ? '<span>' + (f.age === Infinity ? 'No dated report' : 'Latest report ' + fmtDate(latest(w).reported_on)) + '</span>' : '') +
+          '<span class="p-why">' + esc(why) + '</span>' +
+          (old || note ? '<span class="p-notes">' + (old ? '<span>' + (f.age === Infinity ? 'No dated report' : 'Latest report ' + fmtDate(latest(w).reported_on)) + '</span>' : '') +
             (note ? '<span class="p-warn">' + icon('danger-triangle-linear') + esc(note) + '</span>' : '') + '</span>' : '') + '</span>' +
           '<span class="p-go" aria-hidden="true">' + icon('arrow-right-linear') + '</span></a></li>';
       }).join('') + '</ul>' +
@@ -341,7 +346,7 @@
   }
 
   function method() {
-    const f = [['tone', 30, 'Report tone', 'What the latest dated report says, word for word.'], ['run', 25, 'Run strength', 'This year’s dam counts against the same date last year.'], ['cond', 20, 'River conditions', 'Gauge flow against its 7-day median, and water temperature for cold-water fish.'], ['fresh', 15, 'Report freshness', 'A week-old report counts for more than a month-old one.'], ['stock', 10, 'Recent stocking', 'An ODFW trout release in the last few weeks.']];
+    const f = [['tone', 30, 'Report tone', 'What the latest dated report says, word for word. It counts in full for two weeks, then fades to neutral by 60 days.'], ['run', 25, 'Run strength', 'This year’s dam counts against the same date last year.'], ['cond', 20, 'River conditions', 'Gauge flow against its 7-day median, and water temperature for cold-water fish.'], ['fresh', 15, 'Report freshness', 'A week-old report counts for more than a month-old one.'], ['stock', 10, 'Recent stocking', 'An ODFW trout release in the last few weeks.']];
     return '<section class="section" id="method" aria-labelledby="m-h"><div class="inner method-pin">' +
       '<div><p class="eyebrow">How a river score is built</p><h1 id="m-h" class="display h-section" data-split tabindex="-1">Five inputs, <em>weighed</em> in the open.</h1>' +
       '<p class="lede" data-reveal>Every input has a source and a date. A missing input is skipped and lowers confidence; it is never filled in. A rules notice holds the score, or limits it to the species still open. A river needs a live flow reading, and any water needs three inputs, to reach Excellent. Lakes use stocking 40%, report tone 35% and freshness 25%. Recent angler posts can nudge a score up, never down; our own field checks can move it either way.</p>' +
