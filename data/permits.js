@@ -2,6 +2,11 @@
 // Checked by hand against the sources below. Each source keeps the date the source itself shows (updated) so a
 // visitor can see how current it is. Review it when ODFW opens a new license year (fees change) or the Confederated
 // Tribes of Warm Springs publish a new year's permit regulations (usually January).
+// The same two notes for every guide water in ODFW's Rogue-South Coast steelhead area (Rogue Basin, Sixes south to Winchuck).
+const ORFF_RSC_STEELHEAD = [
+  {head: 'Steelhead, Dec 1 to Apr 30: a second permit', text: 'To fish for any steelhead here, hatchery or wild, even if you release it, you need a Rogue-South Coast Steelhead Validation as well as your license and Combined Angling Tag. It is required at any age: $4 for residents, $8 for nonresidents. Daily and multi-day license holders need an ODFW ID number to buy one, and pre-paid daily licenses do not qualify.', src: ['odfw_southwest', 'odfw_rsc', 'odfw_fees']},
+  {head: 'Keeping a wild steelhead', text: 'You also need the Rogue-South Coast Wild Steelhead Harvest Tag: $20 for residents, $40 for nonresidents. The area limit is 1 a day and 3 for the season, and the fish goes on this tag, not the Combined Angling Tag. Some rivers and sections do not allow keeping wild steelhead at all, so check this river’s own rules first.', src: ['odfw_southwest', 'odfw_rsc', 'odfw_fees']}
+];
 window.ORFF_PERMITS = {
   checked_on: '2026-12-21',
   sources: {
@@ -9,6 +14,9 @@ window.ORFF_PERMITS = {
     odfw_fees: {label: 'ODFW license fees, 2026-2027 (eRegulations)', url: 'https://www.eregulations.com/oregon/fishing/license-tag-permit-fees', updated: '2026-07-24'},
     odfw_buy: {label: 'ODFW: how to buy a fishing license', url: 'https://myodfw.com/articles/how-buy-fishing-license', updated: null},
     odfw_central: {label: 'ODFW Central Zone rules (eRegulations)', url: 'https://www.eregulations.com/oregon/fishing/central-zone', updated: '2026-01-06'},
+    odfw_southwest: {label: 'ODFW Southwest Zone rules (eRegulations)', url: 'https://www.eregulations.com/oregon/fishing/southwest-zone', updated: '2026-07-24'},
+    odfw_rsc: {label: 'ODFW: Rogue and South Coast validation, 2026-27 season', url: 'https://myodfw.com/news/rogue-basin-south-coast-winter-steelhead-anglers-validation-and-harvest-tags-sale-beginning', updated: '2026-10-30'},
+    odfw_rsc_area: {label: 'ODFW: Rogue-South Coast area, Sixes River to Winchuck River', url: 'https://myodfw.com/node/1849', updated: '2026-01-06'},
     ws_regs: {label: 'Warm Springs Reservation 2026 fishing regulations (adopted Sept. 29, 2025)', url: 'https://fisheries.warmsprings-nsn.gov/wp-content/uploads/2026/01/2026_FISHING_PERMIT_REGULATIONS.pdf', updated: null},
     ws_permits: {label: 'Warm Springs tribal permits (buy online)', url: 'https://fisheries.warmsprings-nsn.gov/', updated: null},
     ws_metolius_arm: {label: 'Warm Springs: Metolius Arm of Lake Billy Chinook (Area 4)', url: 'https://fisheries.warmsprings-nsn.gov/fishing-areas/metolius-arm-lake-billy-chinook-area-4/', updated: null},
@@ -17,7 +25,7 @@ window.ORFF_PERMITS = {
   // Every Oregon water.
   statewide: [
     {head: 'Oregon angling license', text: 'Everyone 12 and older needs one; children under 12 do not. Annual license for the 2026-2027 license year: $50 for residents, $138 for nonresidents. Ages 12 to 17 buy the $10 Youth License, which also covers the Columbia River Basin Endorsement.', src: ['odfw_license', 'odfw_fees', 'odfw_buy']},
-    {head: 'Salmon, steelhead, sturgeon or halibut', text: 'A Combined Angling Tag is required at any age to fish for these.', src: ['odfw_license']},
+    {head: 'Salmon, steelhead, sturgeon or halibut', text: 'A Combined Angling Tag is required at any age to fish for these: $69 for residents, $89 for nonresidents, $5 for resident youth. From Dec 1 to Apr 30 the Rogue Basin and the coast rivers from the Sixes south to the Winchuck also need a Rogue-South Coast Steelhead Validation to fish for steelhead.', src: ['odfw_license', 'odfw_fees', 'odfw_southwest', 'odfw_rsc_area']},
     {head: 'Columbia River basin', text: 'A Columbia River Basin Endorsement is required at any age to fish for salmon, steelhead or sturgeon in the Columbia from Buoy 10 upstream and in the rivers that flow into it. It is not needed for trout.', src: ['odfw_license']},
     {head: 'Ocean', text: 'New for 2026: an Ocean Endorsement is required to fish the ocean from beaches, jetties or boats, unless you fish only for salmon or steelhead.', src: ['odfw_license']},
     {head: 'Carry it', text: 'Your license (paper or on your phone) must be ready to show to ODFW staff or police. Tags must be in your possession.', src: ['odfw_license']}
@@ -35,6 +43,12 @@ window.ORFF_PERMITS = {
     ],
     'lake-billy-chinook-crooked-arm': [
       {head: 'No tribal permit on this arm', text: 'Warm Springs tribal permits apply only on the Metolius Arm of the reservoir (Area 4). The Crooked River arm needs only an Oregon license.', src: ['ws_regs', 'odfw_central']}
-    ]
+    ],
+    'rogue-river-touvelle': ORFF_RSC_STEELHEAD,
+    'rogue-river-grants-pass': ORFF_RSC_STEELHEAD,
+    'rogue-river-gold-beach': ORFF_RSC_STEELHEAD,
+    'chetco-river-loeb': ORFF_RSC_STEELHEAD,
+    'elk-river-port-orford': ORFF_RSC_STEELHEAD,
+    'sixes-river-cape-blanco': ORFF_RSC_STEELHEAD
   }
 };

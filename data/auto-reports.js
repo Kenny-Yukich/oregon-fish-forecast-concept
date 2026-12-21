@@ -2,6 +2,8 @@
    Checked daily. Claude only reads a source when it changed (a new creel PDF, or new text on the ODFW page).
    - reports: Columbia River catch checks relevant to the Oregon guide reach from WDFW's weekly creel report (PDF). The site uses one
      instead of the water's own report when it is newer (see assets/member-preview.js).
+   - zone_reports: what ODFW's current weekly zone report says about each guide water, quoted word for word (the script checks the quote).
+     reported_on is the date printed with the entry (printed_date: true) or the first day this site read that line.
    - rules: ODFW in-season regulation updates in effect or starting within 14 days, per Oregon guide water.
      They show as notices and never withhold a score.
    - weirs: empty; Washington tributary weirs are outside this guide. */
@@ -17,6 +19,11 @@ window.ORFF_AUTO = {
       "url": "https://myodfw.com/articles/regulation-updates",
       "hash": "696b9b3bcc07c0d01aa6c464aa48f3934db4066824d35425d3427ede2de98659",
       "read_on": "2026-12-21"
+    },
+    "odfw_zones": {
+      "url": "https://myodfw.com/recreation-report/fishing-report",
+      "hash": "1a68d3c3af135007",
+      "read_on": "2026-12-21"
     }
   },
   "reports": {
@@ -29,6 +36,477 @@ window.ORFF_AUTO = {
       "signal": "neutral",
       "source": "WDFW creel report",
       "url": "https://wdfw.wa.gov/sites/default/files/2026-11/swwa-fishing-reports-oct-26-nov-1-2026.pdf"
+    }
+  },
+  "zone_reports": {
+    "trask-river-loren": {
+      "water_id": "trask-river-loren",
+      "kind": "odfw",
+      "zone": "Northwest Zone",
+      "reported_on": "2026-12-17",
+      "printed_date": false,
+      "summary": "The Trask River and North Fork Nehalem River have hatchery coho salmon. The run is winding down and fishing has been slow in both rivers.",
+      "coverage": "Covers the Trask River as a whole without naming the guide reach.",
+      "species": [
+        "hatchery coho"
+      ],
+      "scope": "water",
+      "signal": "negative",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Northwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/northwest-zone"
+    },
+    "north-fork-nehalem-hatchery": {
+      "water_id": "north-fork-nehalem-hatchery",
+      "kind": "odfw",
+      "zone": "Northwest Zone",
+      "reported_on": "2026-12-17",
+      "printed_date": false,
+      "summary": "It is still early for winter steelhead, but the Lower Columbia tributaries, Necanicum River, and North Fork Nehalem River all get early returning hatchery steelhead that are slowly starting to show up.",
+      "coverage": "Lists the North Fork Nehalem together with other north coast rivers, not the hatchery reach specifically.",
+      "species": [
+        "winter steelhead",
+        "hatchery steelhead"
+      ],
+      "scope": "area",
+      "signal": "mixed",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Northwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/northwest-zone"
+    },
+    "wilson-river-mills-bridge": {
+      "water_id": "wilson-river-mills-bridge",
+      "kind": "odfw",
+      "zone": "Northwest Zone",
+      "reported_on": "2026-12-17",
+      "printed_date": false,
+      "summary": "The Nestucca and Wilson River winter steelhead runs are usually slow until January but there could be a few early fish showing up this month.",
+      "coverage": "Covers the Wilson River together with the Nestucca without naming the Mills Bridge area.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "area",
+      "signal": "mixed",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Northwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/northwest-zone"
+    },
+    "nestucca-river-pacific-city": {
+      "water_id": "nestucca-river-pacific-city",
+      "kind": "odfw",
+      "zone": "Northwest Zone",
+      "reported_on": "2026-12-17",
+      "printed_date": false,
+      "summary": "The Nestucca and Wilson River winter steelhead runs are usually slow until January but there could be a few early fish showing up this month.",
+      "coverage": "Covers the Nestucca together with the Wilson without naming the Pacific City reach.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "area",
+      "signal": "mixed",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Northwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/northwest-zone"
+    },
+    "alsea-river-tidewater": {
+      "water_id": "alsea-river-tidewater",
+      "kind": "odfw",
+      "zone": "Northwest Zone",
+      "reported_on": "2026-12-10",
+      "printed_date": false,
+      "summary": "It's still early for winter steelhead on the Mid-Coast, but the Alsea River can be a good place to try your luck this time of year.",
+      "coverage": "Names the Alsea River generally within a mid coast steelhead note.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "water",
+      "signal": "negative",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Northwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/northwest-zone"
+    },
+    "coos-bay-boardwalk": {
+      "water_id": "coos-bay-boardwalk",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-04",
+      "printed_date": false,
+      "summary": "Fish are on spawning grounds and in hatchery raceways, with few if any fish to be caught in the bay remaining.",
+      "coverage": "Covers the Coos Basin and bay generally, including the guide area.",
+      "species": [
+        "fall Chinook"
+      ],
+      "scope": "water",
+      "signal": "negative",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "coquille-river-tidewater": {
+      "water_id": "coquille-river-tidewater",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-04",
+      "printed_date": false,
+      "summary": "Winter steelhead are just entering Coos and Coquille Rivers.",
+      "coverage": "Covers the Coos and Coquille rivers together without naming the tidewater reach.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "area",
+      "signal": "mixed",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "umpqua-river-elkton": {
+      "water_id": "umpqua-river-elkton",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-21",
+      "printed_date": false,
+      "summary": "Steelhead angling is improving, as the river water flows are increasing. There's been a few reports of some winter steelhead being caught in the upper sections.",
+      "coverage": "Covers the main Umpqua River without naming the Elkton area.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "water",
+      "signal": "mixed",
+      "caution": "",
+      "caution_kind": "",
+      "oldest": "2026-11-26",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "north-umpqua-river-glide": {
+      "water_id": "north-umpqua-river-glide",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-21",
+      "printed_date": false,
+      "summary": "Winter steelhead fishing usually picks up closer to January and extends through April.",
+      "coverage": "Covers the North Umpqua River generally without naming the Glide area.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "water",
+      "signal": "negative",
+      "caution": "",
+      "caution_kind": "",
+      "oldest": "2026-11-26",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "south-umpqua-river-roseburg": {
+      "water_id": "south-umpqua-river-roseburg",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-21",
+      "printed_date": false,
+      "summary": "Fishing usually picks up in January, but a few fish may be found in December.",
+      "coverage": "Covers the South Umpqua River generally without naming the Roseburg parks.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "water",
+      "signal": "mixed",
+      "caution": "",
+      "caution_kind": "",
+      "oldest": "2026-11-26",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "diamond-lake": {
+      "water_id": "diamond-lake",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-17",
+      "printed_date": false,
+      "summary": "Diamond Lake is still producing some nice rainbows, along with catch and release brown and tiger trout.",
+      "coverage": "Covers Diamond Lake as a whole without naming the north shore.",
+      "species": [
+        "rainbow trout",
+        "brown trout",
+        "tiger trout"
+      ],
+      "scope": "water",
+      "signal": "positive",
+      "caution": "The lake is trying to freeze over, so be wary of thin ice.",
+      "caution_kind": "hazard",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "applegate-reservoir": {
+      "water_id": "applegate-reservoir",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-15",
+      "printed_date": true,
+      "summary": "Trout fishing should be good especially near the head of the reservoir where reports of very good catches along Carberry Cr have come in recently.",
+      "coverage": "Covers Applegate Reservoir with catches noted near the head at Carberry Creek.",
+      "species": [
+        "trout"
+      ],
+      "scope": "water",
+      "signal": "positive",
+      "caution": "Applegate's surface elevation is 1,874.69 feet, and boat access is limited to the low water boat ramp at French Gulch.",
+      "caution_kind": "access",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "howard-prairie-reservoir": {
+      "water_id": "howard-prairie-reservoir",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-15",
+      "printed_date": true,
+      "summary": "Several anglers have reported high catch rates in recent weeks as the temperatures are cool and trout are widely distributed.",
+      "coverage": "Covers Howard Prairie Reservoir as a whole.",
+      "species": [
+        "trout"
+      ],
+      "scope": "water",
+      "signal": "positive",
+      "caution": "Howard Prairie is 42 percent full and the county ramps are closed for the season.",
+      "caution_kind": "access",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "lost-creek-reservoir": {
+      "water_id": "lost-creek-reservoir",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-15",
+      "printed_date": true,
+      "summary": "Trout can be caught at a variety of depths from the surface down to about 50 feet.",
+      "coverage": "Covers Lost Creek Reservoir as a whole.",
+      "species": [
+        "trout"
+      ],
+      "scope": "water",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "rogue-river-grants-pass": {
+      "water_id": "rogue-river-grants-pass",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-15",
+      "printed_date": true,
+      "summary": "Flow in Grants Pass low and clear at 1,140cfs/1.02ft and the forecasted rain may bring the river up over the weekend.",
+      "coverage": "Covers the middle Rogue at Grants Pass, matching the guide reach.",
+      "species": [],
+      "scope": "reach",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "rogue-river-touvelle": {
+      "water_id": "rogue-river-touvelle",
+      "kind": "odfw",
+      "zone": "Southwest Zone",
+      "reported_on": "2026-12-16",
+      "printed_date": true,
+      "summary": "As of December 16, the weekly Cole Rivers Hatchery trap counts are; coho 4 new, 542 season, summer steelhead 5 new, 523 season.",
+      "coverage": "Covers the upper Rogue below Lost Creek without naming TouVelle.",
+      "species": [
+        "coho",
+        "summer steelhead"
+      ],
+      "scope": "water",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Southwest Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southwest-zone"
+    },
+    "clackamas-river-barton-carver": {
+      "water_id": "clackamas-river-barton-carver",
+      "kind": "odfw",
+      "zone": "Willamette Zone",
+      "reported_on": "2026-12-10",
+      "printed_date": false,
+      "summary": "Winter steelhead are available in the Clackamas, Sandy, and Molalla from December through March.",
+      "coverage": "Lists the Clackamas with other rivers without naming the Barton to Carver reach.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "area",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Willamette Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/willamette-zone"
+    },
+    "sandy-river-lewis-clark": {
+      "water_id": "sandy-river-lewis-clark",
+      "kind": "odfw",
+      "zone": "Willamette Zone",
+      "reported_on": "2026-12-10",
+      "printed_date": false,
+      "summary": "Winter steelhead are available in the Clackamas, Sandy, and Molalla from December through March.",
+      "coverage": "Lists the Sandy with other rivers without naming the lower reach.",
+      "species": [
+        "winter steelhead"
+      ],
+      "scope": "area",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Willamette Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/willamette-zone"
+    },
+    "fall-river-above-falls": {
+      "water_id": "fall-river-above-falls",
+      "kind": "odfw",
+      "zone": "Central Zone",
+      "reported_on": "2026-11-18",
+      "printed_date": false,
+      "summary": "Following trophy trout stockings, the Fall River has been fishing exceptionally well.",
+      "coverage": "Covers the Fall River generally without naming the hatchery area.",
+      "species": [
+        "trophy trout"
+      ],
+      "scope": "water",
+      "signal": "positive",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Central Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/central-zone"
+    },
+    "lower-deschutes-warm-springs-trout-creek": {
+      "water_id": "lower-deschutes-warm-springs-trout-creek",
+      "kind": "odfw",
+      "zone": "Central Zone",
+      "reported_on": "2026-11-18",
+      "printed_date": false,
+      "summary": "Reports of consistent trout fishing on the lower Deschutes around the Trout Creek area.",
+      "coverage": "Covers the lower Deschutes around Trout Creek, within the guide reach.",
+      "species": [
+        "trout"
+      ],
+      "scope": "reach",
+      "signal": "positive",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Central Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/central-zone"
+    },
+    "lake-billy-chinook-crooked-arm": {
+      "water_id": "lake-billy-chinook-crooked-arm",
+      "kind": "odfw",
+      "zone": "Central Zone",
+      "reported_on": "2026-11-19",
+      "printed_date": false,
+      "summary": "Road closures and snow have limited access to many Central Zone lakes; however, lower elevation waterbodies including Lake Billy Chinook, Haystack Reservoir, and Ochoco Reservoir are good options during the winter months.",
+      "coverage": "Lists Lake Billy Chinook among several winter options without naming the Crooked River arm.",
+      "species": [],
+      "scope": "area",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Central Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/central-zone"
+    },
+    "haystack-reservoir": {
+      "water_id": "haystack-reservoir",
+      "kind": "odfw",
+      "zone": "Central Zone",
+      "reported_on": "2026-11-19",
+      "printed_date": false,
+      "summary": "Road closures and snow have limited access to many Central Zone lakes; however, lower elevation waterbodies including Lake Billy Chinook, Haystack Reservoir, and Ochoco Reservoir are good options during the winter months.",
+      "coverage": "Lists Haystack Reservoir among several winter options without naming the west shore.",
+      "species": [],
+      "scope": "area",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Central Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/central-zone"
+    },
+    "lake-of-the-woods": {
+      "water_id": "lake-of-the-woods",
+      "kind": "odfw",
+      "zone": "Southeast Zone",
+      "reported_on": "2026-11-25",
+      "printed_date": false,
+      "summary": "Lake of the Woods and Fourmile Lake were recently stocked with 12–14-inch rainbow trout.",
+      "coverage": "Covers Lake of the Woods as a whole.",
+      "species": [
+        "rainbow trout"
+      ],
+      "scope": "water",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Southeast Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southeast-zone"
+    },
+    "fourmile-lake-campground": {
+      "water_id": "fourmile-lake-campground",
+      "kind": "odfw",
+      "zone": "Southeast Zone",
+      "reported_on": "2026-11-25",
+      "printed_date": false,
+      "summary": "Lake of the Woods and Fourmile Lake were recently stocked with 12–14-inch rainbow trout.",
+      "coverage": "Covers Fourmile Lake as a whole.",
+      "species": [
+        "rainbow trout"
+      ],
+      "scope": "water",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Southeast Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/southeast-zone"
+    },
+    "columbia-river-chinook-landing": {
+      "water_id": "columbia-river-chinook-landing",
+      "kind": "odfw",
+      "zone": "Columbia Zone",
+      "reported_on": "2026-11-19",
+      "printed_date": false,
+      "summary": "Catch-and-release fishing for sturgeon is an option for anglers on the Columbia during the winter months.",
+      "coverage": "Covers the Columbia River broadly without naming the Chinook Landing area.",
+      "species": [
+        "sturgeon"
+      ],
+      "scope": "area",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Columbia Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/columbia-zone"
+    },
+    "columbia-river-buoy-10": {
+      "water_id": "columbia-river-buoy-10",
+      "kind": "odfw",
+      "zone": "Columbia Zone",
+      "reported_on": "2026-11-19",
+      "printed_date": false,
+      "summary": "Catch-and-release fishing for sturgeon is an option for anglers on the Columbia during the winter months.",
+      "coverage": "Covers the Columbia River broadly without naming the Buoy 10 reach.",
+      "species": [
+        "sturgeon"
+      ],
+      "scope": "area",
+      "signal": "neutral",
+      "caution": "",
+      "caution_kind": "",
+      "source": "ODFW Columbia Zone report",
+      "url": "https://myodfw.com/recreation-report/fishing-report/columbia-zone"
     }
   },
   "rules": {

@@ -1,13 +1,18 @@
-// Reads Columbia River creel checks from WDFW and ODFW's in-season regulation updates into data/auto-reports.js.
+// Reads Columbia River creel checks from WDFW, ODFW's in-season regulation updates and what ODFW's weekly zone reports say
+// about each guide water into data/auto-reports.js.
 // Run daily by .github/workflows/daily-data.yml. Node 18+. Needs ANTHROPIC_API_KEY; without it the existing file is kept.
-// Claude is only called when a source changed: the newest creel PDF has a new address, or the ODFW page text has a new hash.
+// Claude is only called when a source changed: the newest creel PDF has a new address, or the ODFW page or zone text has a new hash.
+// Zone reports come from data/odfw-reports.js, so scripts/fetch-odfw-reports.mjs runs first.
 // A source that fails keeps its previous data. STRICT=1 exits non-zero on any failure.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import Anthropic from '@anthropic-ai/sdk';
+import { lineKey } from './fetch-odfw-reports.mjs';
 
+let Anthropic;   // loaded in main, so the tests can import the helpers without the SDK
 const OUT = new URL('../data/auto-reports.js', import.meta.url);
+const ZONES_FILE = new URL('../data/odfw-reports.js', import.meta.url);
+const ZONE_PROMPT = 2;    // raise this when zonePrompt or its fields change, so the next run reads the zones again
 const STRICT = process.env.STRICT === '1';
 const MODEL = 'claude-opus-5-5';
 export const WDFW_URL = 'https://wdfw.wa.gov/fishing/reports/creel/southwest';
@@ -69,6 +74,16 @@ const RULES_SCHEMA = waterIds => ({
   }}}
 });
 
+const SCOPES = ['reach', 'water', 'area'], CAUTIONS = ['none', 'hazard', 'access'];
+const ZONE_SCHEMA = waterIds => ({
+  type: 'object', additionalProperties: false, required: ['reports'],
+  properties: {reports: {type: 'array', items: {
+    type: 'object', additionalProperties: false, required: ['water_id', 'zone', 'quote', 'item_date', 'species', 'scope', 'coverage', 'signal', 'caution', 'caution_kind'],
+    properties: {water_id: {type: 'string', enum: waterIds}, zone: {type: 'string'}, quote: {type: 'string'}, item_date: {type: 'string'}, species: {type: 'array', items: {type: 'string'}},
+      scope: {type: 'string', enum: SCOPES}, coverage: {type: 'string'}, signal: {type: 'string', enum: SIGNALS}, caution: {type: 'string'}, caution_kind: {type: 'string', enum: CAUTIONS}}
+  }}}
+});
+
 async function ask(system, content, schema) {
   const client = new Anthropic();
   const response = await client.beta.messages.create({
@@ -126,6 +141,64 @@ Fields:
 Return an empty list when nothing qualifies.`;
 }
 
+export function zonePrompt(waters, today) {
+  const list = waters.map(w => `- ${w.id}: ${w.name}, ${w.reach} (${w.region}; ${w.planning.target_species.join(', ')})`).join('\n');
+  return `You read the Oregon Department of Fish and Wildlife (ODFW) weekly fishing reports, one per zone, for a fishing guide website. Today is ${today}. For each guide water, pick out what the current reports say about how it is fishing.
+
+The guide covers these waters and reaches:
+${list}
+
+Return at most one entry per guide water, and only when a report says something about fishing there. Several guide waters can share one passage.
+
+What does not count, so leave it out:
+- Rules, seasons, license or validation requirements, bag limits, health advisories, and stocking tables or schedules. A sentence saying a listed water was recently stocked does count, as neutral.
+- A passage about a different stretch of the same river. The lower Deschutes around Trout Creek says nothing about the river near the mouth or above Lake Billy Chinook. "Rogue River, middle" is the Grants Pass area, the lower Rogue is near Gold Beach, and the upper Rogue is below Lost Creek Reservoir.
+- A water that only shares part of its name: "Fall Chinook" is not Fall River, and the Wallowa River is not Wallowa Lake.
+- A passage that says there are no recent reports.
+When two passages cover one water, use the one about the fish listed for that water, then the one closest to the reach, then the one that says the most about how fishing is now.
+
+Fields:
+- water_id: the guide water, from the list only.
+- zone: the zone slug the passage came from, exactly as given.
+- quote: one or two whole consecutive sentences copied word for word from the report, at most 45 words, that best say how the water is fishing. Do not change, join or shorten anything. Pick sentences that make sense on their own: not one that opens with "It's" or "They" when what it refers to is left out, and what is being caught or how the river looks rather than advice on tackle or technique.
+- item_date: the date printed with that water's own entry, such as "Last updated 12/15/26", as an ISO date (YYYY-MM-DD). "" when the entry has none. Do not use the date of the whole page.
+- species: the fish the quote is about, in plain words such as "trout", "winter steelhead" or "coho". [] when it names none.
+- scope: "reach" when the passage names this stretch or a place in it; "water" when it names this water without saying which part; "area" when it only covers a wider area or lists several rivers together.
+- coverage: one short sentence saying what ground the passage covers compared with the guide reach. No dashes as punctuation.
+- signal: how fishing is now, from the words alone. positive (good, consistent, high catch rates, fishing well), mixed (some fish, just starting, slow success), negative (slow, poor, winding down, too early with no sign of fish yet), or neutral (names the water as an option, says fish are present, or describes conditions without saying how fishing is). A hope or a tip ("should be good", "can be a good place to try") is neutral unless recent catches are also reported. When the passage gives only the usual timing ("usually picks up in January"), it is mixed if it says a few fish may be in now, and negative if it does not.
+- caution: one whole sentence copied word for word, different from the quote, that a person should know before driving to this water now. "" when there is none. Do not use it for river flow, clarity or temperature (the site has live gauges), for forecasts, for tips, or for one closed ramp when another is open.
+- caution_kind: "hazard" when the caution is about something unsafe or a blocked way in: thin or forming ice, snow, or closed or blocked roads. "access" when it is about closed ramps or a water too low for the usual launch, and people can still fish. "none" when caution is "".
+
+Return an empty list when nothing qualifies.`;
+}
+
+const squash = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
+const ZONE_DATE_DAYS = 120;
+// Keeps an entry only when its quote is in that zone's text word for word. Its date is the one printed with the
+// water's entry when there is one, otherwise the first day the line holding the quote was read.
+export function cleanZoneReports(list, zones, ids, today, log = () => {}) {
+  const out = {};
+  for (const r of list || []) {
+    const z = zones[r.zone], quote = String(r.quote || '').replace(/\s+/g, ' ').replace(/^- /, '').trim();
+    if (!z || !ids.has(r.water_id) || out[r.water_id] || quote.length < 15) continue;
+    const lines = z.text.split('\n'), at = lines.findIndex(l => squash(l).includes(squash(quote)));
+    if (at < 0) { log(`  dropped ${r.water_id}: the quote is not in the ${r.zone} text word for word`); continue; }
+    const key = lineKey(lines[at]);
+    let on = z.lines?.[key] || z.changed_on, printed = false;
+    if (ISO.test(r.item_date)) {
+      const [y, m, d] = r.item_date.split('-').map(Number);
+      const shown = new RegExp(`\\b0?${m}/0?${d}/(?:20)?${String(y).slice(2)}\\b`).test(z.text);
+      if (shown && r.item_date <= today && r.item_date >= addDays(today, -ZONE_DATE_DAYS)) { on = r.item_date; printed = true; }
+    }
+    let caution = String(r.caution || '').replace(/\s+/g, ' ').replace(/^- /, '').trim();
+    if (!squash(z.text).includes(squash(caution)) || squash(quote).includes(squash(caution))) caution = '';
+    out[r.water_id] = {water_id: r.water_id, kind: 'odfw', zone: z.name, reported_on: on, printed_date: printed, summary: quote, coverage: plain(r.coverage),
+      species: (r.species || []).map(plain).filter(Boolean), scope: SCOPES.includes(r.scope) ? r.scope : 'area', signal: SIGNALS.includes(r.signal) ? r.signal : 'neutral',
+      caution, caution_kind: caution ? (r.caution_kind === 'access' ? 'access' : 'hazard') : '', ...(!printed && z.unsure?.[key] ? {oldest: z.unsure[key]} : {}), source: 'ODFW ' + z.name + ' report', url: z.url};
+  }
+  return out;
+}
+
 export function cleanReports(list, pdf, ids) {
   const out = {};
   for (const r of list || []) {
@@ -148,7 +221,7 @@ export function cleanRules(list, ids, today) {
 }
 
 /* ---------- File ---------- */
-export const EMPTY = {checked_on: null, sources: {}, reports: {}, rules: {}, weirs: []};
+export const EMPTY = {checked_on: null, sources: {}, reports: {}, zone_reports: {}, rules: {}, weirs: []};
 export function loadCurrent(src) {
   const win = {};
   new Function('window', src)(win);
@@ -159,6 +232,8 @@ export function render(data) {
    Checked daily. Claude only reads a source when it changed (a new creel PDF, or new text on the ODFW page).
    - reports: Columbia River catch checks relevant to the Oregon guide reach from WDFW's weekly creel report (PDF). The site uses one
      instead of the water's own report when it is newer (see assets/member-preview.js).
+   - zone_reports: what ODFW's current weekly zone report says about each guide water, quoted word for word (the script checks the quote).
+     reported_on is the date printed with the entry (printed_date: true) or the first day this site read that line.
    - rules: ODFW in-season regulation updates in effect or starting within ${RULE_DAYS} days, per Oregon guide water.
      They show as notices and never withhold a score.
    - weirs: empty; Washington tributary weirs are outside this guide. */
@@ -173,6 +248,7 @@ export async function main() {
     if (STRICT) process.exit(1);
     return;
   }
+  ({default: Anthropic} = await import('@anthropic-ai/sdk'));
   const today = pacificDate(Date.now());
   const win = {};
   new Function('window', readFileSync(new URL('../data/waters.js', import.meta.url), 'utf8'))(win);
@@ -183,6 +259,7 @@ export async function main() {
   // Prune removed reaches even when upstream source content is unchanged.
   const next = {...current, sources: {...current.sources},
     reports: Object.fromEntries(Object.entries(current.reports).filter(([id]) => ids.has(id) && WDFW_WATERS.includes(id))),
+    zone_reports: Object.fromEntries(Object.entries(current.zone_reports).filter(([id]) => ids.has(id))),
     rules: Object.fromEntries(Object.entries(current.rules).filter(([id]) => ids.has(id))), weirs: []};
   let checked = 0, failed = 0, calls = 0;
 
@@ -237,6 +314,29 @@ export async function main() {
     console.log('ODFW failed: ' + (e instanceof Anthropic.APIError ? `API ${e.status} ${e.message}` : e.message) + '. Keeping its previous data.');
   }
 
+  // C. What ODFW's weekly zone reports say about each guide water. Read again only when a zone's text changed.
+  try {
+    if (!existsSync(ZONES_FILE)) throw new Error('data/odfw-reports.js is missing');
+    const zw = {};
+    new Function('window', readFileSync(ZONES_FILE, 'utf8'))(zw);
+    const zones = Object.fromEntries(Object.entries(zw.ORFF_ODFW_REPORTS?.zones || {}).filter(([slug]) => slug !== 'marine-zone'));
+    if (!Object.keys(zones).length) throw new Error('no zone text to read');
+    const hash = createHash('sha256').update(ZONE_PROMPT + Object.entries(zones).map(([k, z]) => k + z.hash).sort().join('|') + [...ids].sort().join('|')).digest('hex').slice(0, 16);
+    if (hash !== current.sources.odfw_zones?.hash) {
+      calls++;
+      const text = Object.entries(zones).map(([slug, z]) => `<zone slug="${slug}" name="${z.name}">\n${z.text}\n</zone>`).join('\n\n');
+      const res = await ask(zonePrompt(waters, today), 'ODFW weekly fishing reports, current text:\n\n' + text, ZONE_SCHEMA([...ids]));
+      next.zone_reports = cleanZoneReports(res.reports, zones, ids, today, m => console.log(m));
+      next.sources.odfw_zones = {url: zw.ORFF_ODFW_REPORTS.source, hash, read_on: today};
+      console.log(`ODFW zones: text changed, ${Object.keys(next.zone_reports).length} guide waters`);
+      for (const r of Object.values(next.zone_reports)) console.log(`  ${r.water_id} (${r.reported_on}${r.printed_date ? ' printed' : ''}, ${r.scope}, ${r.signal}${r.caution ? ', caution' : ''}; ${r.species.join('/') || 'no species'}): ${r.summary}`);
+    } else console.log('ODFW zones: unchanged, not read again.');
+    checked++;
+  } catch (e) {
+    failed++;
+    console.log('ODFW zones failed: ' + (e instanceof Anthropic.APIError ? `API ${e.status} ${e.message}` : e.message) + '. Keeping its previous data.');
+  }
+
   if (!checked) {
     console.log('No source could be read. Keeping the existing data/auto-reports.js.');
     if (STRICT) process.exit(1);
@@ -244,7 +344,7 @@ export async function main() {
   }
   next.checked_on = today;
   writeFileSync(OUT, render(next));
-  console.log(`Wrote data/auto-reports.js: ${Object.keys(next.reports).length} creel reports, ${Object.values(next.rules).flat().length} rules, ${next.weirs.length} weirs, ${calls} Claude ${calls === 1 ? 'call' : 'calls'}`);
+  console.log(`Wrote data/auto-reports.js: ${Object.keys(next.reports).length} creel reports, ${Object.keys(next.zone_reports).length} ODFW zone reports, ${Object.values(next.rules).flat().length} rules, ${next.weirs.length} weirs, ${calls} Claude ${calls === 1 ? 'call' : 'calls'}`);
   if (failed && STRICT) process.exit(1);
   return {calls, failed};
 }

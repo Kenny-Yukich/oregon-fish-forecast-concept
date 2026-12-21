@@ -74,7 +74,7 @@ Verification used mocked tiles and river-line responses, because the editing env
   - The Dalles Dam: both Lower Deschutes reaches.
   - Willamette Falls: Willamette at Cathedral Park, McKenzie at Leaburg.
   - Sherars Falls, Leaburg Dam and Winchester Dam: these link to ODFW's own counts.
-- **Daily refresh.** `.github/workflows/daily-data.yml` runs `scripts/fetch-counts.mjs` every morning (about 6:41 am Pacific). It pulls this year's and last year's daily counts for Bonneville, The Dalles and Willamette Falls from Columbia River DART, works out 7-day, year-to-date and same-date-last-year totals, and commits `data/counts.js` only when the numbers change. A failed fetch keeps the previous numbers. It can also be run by hand from the Actions tab, and pull requests that change the fetcher run a test fetch without committing.
+- **Daily refresh.** `.github/workflows/daily-data.yml` runs `scripts/fetch-counts.mjs` once a day. It is scheduled for 1:17 am Pacific because GitHub often starts scheduled runs four to eight hours late; a second run at 5:17 am does nothing when the data is under 8 hours old. The homepage shows when the data was last read. It pulls this year's and last year's daily counts for Bonneville, The Dalles and Willamette Falls from Columbia River DART, works out 7-day, year-to-date and same-date-last-year totals, and commits `data/counts.js` only when the numbers change. A failed fetch keeps the previous numbers. It can also be run by hand from the Actions tab, and pull requests that change the fetcher run a test fetch without committing.
 - Until the first run, count panels show links to the official counts instead of numbers.
 - **Live ladder video.** A station can carry a `live` link to a public video feed of its fish ladder. Only Winchester Dam has one so far (the Umpqua Fishery Enhancement Derby's stream at umpquafish.com). Feeds are linked, not embedded, and only listed once confirmed to exist.
 
@@ -127,49 +127,53 @@ Open `#/stocking` from the main navigation.
 - **US Army Corps of Engineers (CWMS):** Detroit Lake pool, the planned rule-curve level and outflow.
 - **Reclamation Hydromet:** Haystack and Henry Hagg pool levels and the Bowman water temperature. Reclamation often refuses cloud requests, so this is optional.
 
-**How the score uses it.** Flow is checked against its 30-day median first: a river at less than half, or more than two and a half times, its recent normal reads as off normal even when the last week has been steady. A NOAA forecast that more than doubles the flow in three days also lowers the score.
+**How the score uses it.** Flow is checked against its 30-day and 7-day medians. More than 2.5 times the 30-day median or twice the 7-day one is **high water** and caps the whole score at 40; more than 2 times or 1.5 times is **up** and caps it at 54. The worst reading sets the river-conditions input, so good water temperature cannot hide bad flow. A NOAA forecast that more than doubles the flow in three days also lowers it. Gauges marked `tidal: true` in `data/monitoring.js` (Columbia at Vancouver, Willamette at Portland) swing with every tide, so their flow is shown but never read as high or low.
 
 ## Automatic reports and rules
 
 `data/auto-reports.js` is written by `scripts/fetch-reports.mjs`, which runs every morning in the daily data workflow.
 
-- **WDFW creel report:** finds the newest weekly Columbia River creel PDF and has Claude summarize it for the Oregon guide's Columbia River reach (period, report end date, one-sentence summary with numbers, which section of the river it covers, and a positive, mixed, negative or neutral signal). When this report is newer than a water's own report, water pages show it as the latest report and the score uses it for report tone and freshness. The report's coverage explains where its catch checks apply to the Columbia River.
+- **WDFW creel report:** finds the newest weekly Columbia River creel PDF and has Claude summarize it for the Oregon guide's Columbia River reach (period, report end date, one-sentence summary with numbers, which section of the river it covers, and a positive, mixed, negative or neutral signal). When this report is newer than a water's own report, water pages show it as the latest report and the score uses it. The report's coverage explains where its catch checks apply to the Columbia River.
 - **ODFW regulation updates:** reads ODFW's in-season regulation updates page and has Claude list the rule changes in effect or starting within 14 days for each Oregon guide water. They show under **Before you go** as "ODFW regulation update" notices. They never withhold a score; an active closure or restriction adds a score note.
-- **Cost:** Claude only runs when a source changes: a new PDF address, or a new hash of the ODFW page text. Both are stored in the file, so most days make no Claude call and a normal week makes about two.
-- **Failures:** a source that fails keeps its previous data and is tried again the next day. The step is allowed to fail without stopping the daily data commit. It needs the `ANTHROPIC_API_KEY` repository secret; without it the file is left alone. Pull requests only check that the script parses.
+- **ODFW zone reports:** Claude picks out the one or two sentences ODFW's current zone reports have about each guide water (`zone_reports`), with the fish they are about, how closely they cover the reach, how fishing is, and any warning about ice, snow or closed access. The script keeps an entry only when its quote is in the report word for word. The newest of this line, the creel report and the water's own report is the page's latest report and the one the score uses.
+- **Cost:** Claude only runs when a source changes: a new PDF address, or a new hash of the ODFW page or zone text. Both are stored in the file, so most days make no Claude call and a normal week makes about two.
+- **Failures:** a source that fails keeps its previous data and is tried again the next day. The step is allowed to fail without stopping the daily data commit, and the run then turns red at the end so GitHub emails the owner. It needs the `ANTHROPIC_API_KEY` repository secret; without it the file is left alone. Pull requests only check that the script parses.
 
 ## ODFW weekly zone reports
 
 `scripts/fetch-odfw-reports.mjs` runs every morning in the daily data workflow and writes `data/odfw-reports.js`: ODFW's weekly fishing report for each of its eight zones (Northwest, Southwest, Willamette, Central, Northeast, Southeast, Columbia and Marine), in ODFW's own words. No API key or AI is involved.
 
-- Most report pages carry no date, so each zone records `changed_on`, the first day its exact text was read, plus any date written in the report.
+- Most report pages carry no date, so each zone records `changed_on`, the first day its exact text was read, plus any date written in the report. ODFW often changes one line and leaves the rest, so `lines` keeps the first day each line was read (from Nov 18, 2026, when this file began). A line's own day is what the site shows and what the score ages it by.
 - A zone that fails keeps its previous text, and the step is allowed to fail without stopping the daily data commit.
-- Only Eddy reads this file; the pages do not show it yet. It lets Eddy speak to waters outside the guide.
+- Eddy reads the whole file, so it can speak to waters outside the guide. `scripts/fetch-reports.mjs` picks out the lines about guide waters for the pages and scores.
+
+## Search
+
+`v2/assets/find.js` powers both search boxes. It matches names, reaches, regions and species, then nearby towns (`data/places.js` with the approximate positions in `data/map.js`, straight-line distance, up to 60 miles), then close spellings. Tested in `server/find.test.mjs`.
 
 ## Fishing scores
 
 - **Field checks.** `data/field-checks.js` holds first-hand trip checks by the site owner. A check moves that water's score up or down for 14 days (25% weight). Its wording stays in the background: the score breakdown only shows "Field check", a one-word result and the date.
-- **Caps.** A score needs three inputs, and on a river a live flow reading, to reach Excellent; otherwise it is capped at Good. A flow that falls below half its 7-day median reads "Dropping sharply".
+- **Caps.** High water caps a river at 40 and rising water at 54. An ODFW warning about ice, snow or a blocked road caps a water at 60; a closed ramp is noted but does not change the score. One input alone stops at 70. A score needs three inputs, and on a river a live flow reading, to reach Excellent; otherwise it is capped at Good. A flow that falls below half its 7-day median reads "Dropping sharply".
 - **Irrigation switches.** `data/flow-seasons.js` lists rivers whose flow changes sharply when irrigation season starts (April to mid-May) or ends (October to mid-November): the Crooked below Bowman Dam and the Deschutes below Bend. In those windows the page and short-list card carry a note, and a river with no live flow reading is capped at Fair.
 
-Every visitor sees the scores for free. Eddy, the AI assistant, can be sold as a pass ($4.99 a month or $39.99 a year) that also brings morning email alerts for the waters a guest follows (see server/README.md). Selling is switched on and opens to the public once the Eddy project has a live Stripe key. The formula lives in `assets/member-preview.js` and both designs use it.
+Every visitor sees the scores for free. Eddy, the AI assistant, can be sold as a pass ($4.99 a month or $39.99 a year) that also brings morning email alerts for the waters a guest follows (see server/README.md). Selling is built, but the offer is hidden (`offer: false` in `assets/ask-config.js`) until the site has contact, privacy, terms and refund pages. Free questions still work, and existing passes keep working. The formula lives in `assets/member-preview.js` and both designs use it.
 
 - **River scores.** Each river gets a 0–100 score with a label (Excellent, Good, Fair or Slow) and a confidence rating, built by `assets/member-preview.js` from inputs already on the site:
-  - Report tone, 30%.
+  - Fishing report, 45%: what the newest report says about this water.
   - Run strength from dam counts against last year, 25%. A plain "Salmon" target counts Chinook and coho.
-  - River conditions, 20%: flow trend against the 7-day median, plus water temperature for cold-water species. These are read daily from each USGS gauge by `scripts/fetch-conditions.mjs` into `data/conditions.js`, and readings older than 36 hours are ignored.
-  - Report freshness, 15%.
+  - River conditions, 20%: flow against its 7-day and 30-day medians, plus water temperature for cold-water species. These are read daily from each USGS gauge by `scripts/fetch-conditions.mjs` into `data/conditions.js`, and readings older than 36 hours are ignored.
   - Recent stocking, 10%.
 - **Lake scores.**
   - ODFW stocking, 40%: a stocking in the last 60 days or one due within two weeks.
-  - Report tone, 35%.
-  - Report freshness, 25%.
+  - Fishing report, 60%.
   - A lake ODFW isn't stocking scores on its report alone, with lower confidence.
 - **Rules notices.**
   - A notice withholds the score unless the record lists the species that can still be scored (`score_species`, used for trout on both Lower Deschutes reaches, where steelhead and coho are restricted) or the notice has an end date that has passed (`score_notice_until`).
   - Either way, the notice stays visible.
-- **Report age.** Report tone counts in full for 14 days, then fades in a straight line to neutral (55) by 60 days, for good and slow reports alike. A report 60 or more days old no longer moves the score or counts toward confidence; the breakdown still shows it as "no longer counted". Report freshness is scored separately as before.
-- **Missing inputs.** Missing inputs are skipped and lower confidence, and unverified rule notices lower it too. A water needs at least one input besides gauge readings to be scored.
+- **Report age.** Report tone counts in full for 14 days, then fades in a straight line to neutral (55) by 60 days, for good and slow reports alike. A report 60 or more days old is not an input. A passage about a whole basin counts at half strength and adds no confidence.
+- **Missing inputs.** Missing inputs are skipped and lower confidence, and unverified rule notices lower it too. A water needs a current report, a dam count or a stocking record to be scored; a gauge alone is not enough.
+- **Homepage list.** Up to five waters scoring 56 or better (55 is neutral), one reach per river, leaving out any held down by high water or an ODFW warning. When five or more gauged reaches are high, a line above the list says so.
 - **Undated reports.** Crooked River below Opal Springs has no dated fishing report; missing report inputs remain unavailable.
 - **Where scores appear.** In the directory, a score shows under each water's name, with a **Best score first** sort. Water pages show the score with a breakdown of every input and its source.
 - **Not yet tested against catches.** The formula has not been checked against catch results. Scores are shown without a label on the site.
