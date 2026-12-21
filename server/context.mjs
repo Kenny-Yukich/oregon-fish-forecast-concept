@@ -1,6 +1,7 @@
 // Builds the site data Eddy, the AI fishing assistant, reads.
 // It runs the same data files and score formula the pages load (data/*.js, assets/member-preview.js), so the
 // assistant sees the numbers a visitor sees. Field-check wording stays out, as it does on the site.
+import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -162,6 +163,11 @@ function permitLines(g, w) {
   return own.map(x => 'Licenses and permits, ' + clean(x.head) + ': ' + clean(x.text) + ' Sources: ' + permitSources(g, x.src) + '.');
 }
 
+// The newest report's source and date in words. An ODFW zone line with no printed date is given by the day it was first read.
+const reportSource = (r, today) => r.kind === 'odfw'
+  ? (r.printed_date ? r.source + ', this entry updated ' + r.reported_on : r.source + ', undated; this line has been on ODFW\'s page since at least ' + r.reported_on) + ', ' + ago(r.reported_on, today) + ({reach: '', water: '; about this water in general', area: '; about the wider area, not this reach'}[r.scope] || '')
+  : r.reported_on + ', ' + ago(r.reported_on, today) + (r.period ? ', WDFW creel report for ' + r.period : '');
+
 function waterBlock(g, w, today) {
   const p = w.planning, out = [];
   out.push('### ' + w.name + ', ' + w.reach);
@@ -170,7 +176,9 @@ function waterBlock(g, w, today) {
   out.push(...scoreLines(g, w));
   const a = g.ORFFPreview.autoReport?.(w), r = a || p.report;
   if (r?.reported_on) {
-    out.push('Latest report (' + r.reported_on + ', ' + ago(r.reported_on, today) + (a ? ', WDFW creel report for ' + a.period : '') + '): "' + clean(r.summary) + '"' + (r.coverage ? ' Coverage: ' + clean(r.coverage) : '') + (r.url ? ' Source: ' + r.url : ''));
+    out.push('Latest report (' + reportSource(r, today) + '): "' + clean(r.summary) + '"' + (r.coverage ? ' Coverage: ' + clean(r.coverage) : '') + (r.url ? ' Source: ' + r.url : ''));
+    if (a?.caution) out.push('ODFW warns: "' + clean(a.caution) + '"');
+    if (a && p.report?.reported_on) out.push('Earlier report (' + p.report.reported_on + ', ' + ago(p.report.reported_on, today) + '): "' + clean(p.report.summary) + '"');
   } else out.push('Latest report: no dated fishing report.' + (r?.summary ? ' Note: "' + clean(r.summary) + '"' + (r.coverage ? ' Coverage: ' + clean(r.coverage) : '') + (r.url ? ' Source: ' + r.url : '') : ''));
   out.push(...permitLines(g, w));
   for (const n of p.alerts || []) out.push('Notice (' + n.status + '): ' + clean(n.summary) + (n.url ? ' Source: ' + n.url : ''));
@@ -198,7 +206,7 @@ function summaryBlock(g, w, today) {
     out.push('Score: ' + s.value + '/100, ' + s.label + ', ' + s.confidence + ' confidence (' + s.used + ' of ' + s.inputs + ' inputs' + (top ? '; biggest: ' + top.label.toLowerCase() + ', ' + clean(top.display) : '') + ').');
   } else out.push(scoreLines(g, w)[0]);
   const a = g.ORFFPreview.autoReport?.(w), r = a || p.report;
-  out.push(r?.reported_on ? 'Latest report (' + r.reported_on + ', ' + ago(r.reported_on, today) + '): "' + trim(r.summary, 220) + '"' : 'Latest report: no dated fishing report.');
+  out.push(r?.reported_on ? 'Latest report (' + reportSource(r, today) + '): "' + trim(r.summary, 220) + '"' + (a?.caution ? ' ODFW warns: "' + trim(a.caution, 160) + '"' : '') : 'Latest report: no dated fishing report.');
   const notices = p.alerts || [];
   if (notices.length) out.push('Notices (' + notices.length + '): ' + trim(notices[0].summary, 170) + (notices.length > 1 ? ' (and ' + (notices.length - 1) + ' more)' : ''));
   for (const rule of (g.ORFF_AUTO?.rules?.[w.id] || []).filter(x => !x.effective_to || x.effective_to >= today)) {
@@ -308,14 +316,18 @@ function stockingDirectoryBlock(g, today, byId) {
   return out.join('\n');
 }
 
+// The short key data/odfw-reports.js files each line's first-read day under. Same as lineKey in scripts/fetch-odfw-reports.mjs
+// (kept here so Eddy's server bundle needs nothing outside server/ and data/; server/zones.test.mjs checks they agree).
+export const lineKey = line => createHash('sha256').update(line.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()).digest('hex').slice(0, 10);
+
 // ODFW's weekly report for each zone, in ODFW's own words. They name many waters the guide does not cover.
 function odfwReportsBlock(g, today) {
   const zones = Object.values(g.ORFF_ODFW_REPORTS?.zones || {});
   if (!zones.length) return '';
-  const out = ['## ODFW weekly fishing reports by zone (ODFW\'s own words. Most pages carry no date; for those, "first seen here" is the day this site first read the text, not a report date)'];
+  const out = ['## ODFW weekly fishing reports by zone (ODFW\'s own words. Most pages carry no date. ODFW often changes one line and leaves the rest, so each line ends with the first day this site read that line: treat the line as at least that old, never as new because the page changed. This site has read these pages since 2026-11-18)'];
   for (const z of zones) {
-    out.push('### ' + z.name + ' report (' + (z.dated ? 'dated ' + z.dated + ' on the page' : 'undated on the page') + '; this text first seen here ' + z.changed_on + ', ' + ago(z.changed_on, today) + '; last read ' + z.read_on + '). Source: ' + z.url);
-    out.push(z.text);
+    out.push('### ' + z.name + ' report (' + (z.dated ? 'dated ' + z.dated + ' on the page' : 'undated on the page') + '; the page last changed ' + z.changed_on + '; last read ' + z.read_on + '). Source: ' + z.url);
+    out.push(z.text.split('\n').map(l => { const d = z.lines?.[lineKey(l)]; return d ? l + ' [on the page since at least ' + d + ']' : l; }).join('\n'));
   }
   return out.join('\n');
 }
@@ -343,7 +355,7 @@ export function buildContext(g, today = pacificToday()) {
   const patterns = Array.from(waters, w => [w.id, mentionPatterns(g, w), reachPatterns(w)]);
   const text = [
     '# Oregon Fish Forecast site data, built ' + today + ' (Pacific)',
-    'Data files refresh every morning. Angler posts were last read ' + (g.ORFF_ANGLER?.checked_on || 'unknown') + '. Gauges were read ' + (g.ORFF_CONDITIONS?.fetched_at || 'unknown').slice(0, 16).replace('T', ' ') + ' UTC.',
+    'Data files refresh once a day. Angler posts were last read ' + (g.ORFF_ANGLER?.checked_on || 'unknown') + '. Gauges were read ' + (g.ORFF_CONDITIONS?.fetched_at || 'unknown').slice(0, 16).replace('T', ' ') + ' UTC.',
     '',
     '## The ' + waters.length + ' guide waters (summary of each: score, latest report, first notice, gauge, stocking, season, access. Full detail for the waters a question is about comes with the question in <site_detail> tags)',
     waters.map(w => summaryBlock(g, w, today)).join('\n\n'),

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..800,0..100;1,9..144,300..800,0..100&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="v2/assets/site.css?v=ca836ba217">
+  <link rel="stylesheet" href="v2/assets/site.css?v=fb04721914">
   <!-- Shared data. These are the same files the classic site reads, refreshed daily by the data workflow. -->
   <script src="data/waters.js" defer></script>
   <script src="data/monitoring.js" defer></script>
@@ -28,15 +28,19 @@
   <script src="data/auto-reports.js" defer></script>
   <!-- Licenses and permits, shown on water pages and read by Eddy. -->
   <script src="data/permits.js" defer></script>
-  <script src="assets/member-preview.js?v=e278c54bf0" defer></script>
+  <!-- Town search: town positions and the approximate position of each water. -->
+  <script src="data/places.js" defer></script>
+  <script src="data/map.js" defer></script>
+  <script src="assets/member-preview.js?v=fd3f614520" defer></script>
   <script src="v2/vendor/gsap.min.js?v=28033e449a" defer></script>
   <script src="v2/vendor/ScrollTrigger.min.js?v=ad33c2df9a" defer></script>
   <script src="v2/vendor/lenis.min.js?v=c53150d4f8" defer></script>
   <script src="v2/assets/icons.js?v=3a6e74e4d5" defer></script>
-  <script src="v2/assets/app.js?v=e7ec7c63d1" defer></script>
+  <script src="v2/assets/find.js?v=af940b28ba" defer></script>
+  <script src="v2/assets/app.js?v=83f6a762ef" defer></script>
   <!-- Eddy, the AI fishing assistant. The chat stays hidden unless ask-config.js names an endpoint (see server/README.md). -->
-  <script src="assets/ask-config.js?v=d6c148bb6c" defer></script>
-  <script src="v2/assets/ask.js?v=e1b2cd5d6f" defer></script>
+  <script src="assets/ask-config.js?v=471569ccf1" defer></script>
+  <script src="v2/assets/ask.js?v=38937c4c28" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -68,17 +72,17 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-inner">
           <div class="hero-copy">
-            <p class="eyebrow">Oregon · 62 reaches · refreshed every morning</p>
+            <p class="eyebrow">Oregon · 62 reaches · updated daily</p>
             <h1 id="hero-title" class="hero-title" data-split>Where are you <em>fishing?</em></h1>
             <form class="hero-search" id="hero-search" role="search" action="#/waters" autocomplete="off">
-              <label class="sr-only" for="hero-q">Search a lake, river or reach</label>
+              <label class="sr-only" for="hero-q">Search a lake, river or nearby town</label>
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path d="M18.2173 18.2178L21.9999 22.0004"/></g></svg>
-              <input id="hero-q" type="search" placeholder="Search a lake, river or reach" autocomplete="off" spellcheck="false">
+              <input id="hero-q" type="search" placeholder="Search a lake, river or town" autocomplete="off" spellcheck="false">
               <button type="submit" class="hero-search-btn">Search</button>
               <ul class="hero-suggest" id="hero-suggest" role="listbox" aria-label="Matching waters" hidden></ul>
               <p class="sr-only" id="hero-status" role="status"></p>
             </form>
-            <a class="hero-jump" href="#/shortlist">See this week’s best waters <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4L12 20M6 14L12 20L18 14"/></svg></a>
+            <a class="hero-jump" href="#/shortlist">See the best waters right now <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4L12 20M6 14L12 20L18 14"/></svg></a>
           </div>
           <figure class="plate" id="plate">
             <div class="plate-frame">

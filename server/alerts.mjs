@@ -179,7 +179,7 @@ export function renderEmail({groups, siteUrl, stopUrl, sample = false, today}) {
   const subject = sample ? 'Sample Eddy alert: ' + (n ? groups.map(g => g.name).join(', ') : 'your waters')
     : groups.length === 1 && n === 1 ? groups[0].name + ': ' + groups[0].items[0].title
     : n + ' updates on ' + (groups.length === 1 ? groups[0].name : groups.map(g => g.name).slice(0, 3).join(', ') + (groups.length > 3 ? ' and more' : ''));
-  const intro = sample ? 'This is a sample of your Eddy alerts, showing everything current on the waters you follow. Real alerts only include what is new since the last email.' : 'New this morning on the waters you follow:';
+  const intro = sample ? 'This is a sample of your Eddy alerts, showing everything current on the waters you follow. Real alerts only include what is new since the last email.' : 'New on the waters you follow:';
   const body = groups.map(g => '<h2 style="font:600 18px/1.3 Georgia,serif;margin:28px 0 8px;color:#12261f"><a href="' + esc(g.url) + '" style="color:#12261f">' + esc(g.name) + '</a></h2>' +
     g.items.map(i => '<p style="margin:0 0 12px;font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#24332d"><strong>' + esc(i.title) + '</strong><br>' + esc(i.detail) +
       (i.link && i.link !== g.url ? ' <a href="' + esc(i.link) + '" style="color:#1f6f5c">Source</a>' : '') + '</p>').join('')).join('') ||
@@ -188,7 +188,7 @@ export function renderEmail({groups, siteUrl, stopUrl, sample = false, today}) {
     '<p style="font:600 12px/1 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1f6f5c;margin:0 0 6px">Eddy alerts · ' + esc(shortDay(today)) + '</p>' +
     '<p style="font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#24332d;margin:0">' + esc(intro) + '</p>' + body +
     '<hr style="border:0;border-top:1px solid #d9d3c5;margin:28px 0 14px">' +
-    '<p style="font:13px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#5b6862;margin:0 0 6px">From Oregon Fish Forecast data, read this morning. Check ODFW\'s current rules before you fish.</p>' +
+    '<p style="font:13px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#5b6862;margin:0 0 6px">From Oregon Fish Forecast data, updated daily. Check ODFW\'s current rules before you fish.</p>' +
     '<p style="font:13px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#5b6862;margin:0">Change your waters in Eddy at <a href="' + esc(siteUrl) + '" style="color:#1f6f5c">oregonfishforecast.com</a>. <a href="' + esc(stopUrl) + '" style="color:#1f6f5c">Stop these emails</a>.</p>' +
     '</div></body></html>';
   const text = 'Eddy alerts, ' + shortDay(today) + '\n\n' + intro + '\n' +
@@ -244,12 +244,15 @@ export function readStopToken(token, secret) {
 /* ---------- The morning run ---------- */
 // Loads today's site data, works out each follower's news and sends one email each. Safe to run twice in a day:
 // a follower already handled today is skipped.
-export async function runAlerts({loadSite, store, mailer, stripe = null, LIVE = new Set(['active', 'trialing']), periodEnd = s => s?.current_period_end ?? s?.items?.data?.[0]?.current_period_end, secret, siteUrl, stopBase, now = () => Date.now(), log = console.log}) {
+export async function runAlerts({loadSite, store, mailer, stripe = null, LIVE = new Set(['active', 'trialing']), periodEnd = s => s?.current_period_end ?? s?.items?.data?.[0]?.current_period_end, secret, siteUrl, stopBase, now = () => Date.now(), log = console.log, waitForToday = false}) {
   if (!mailer) { log('alerts: no email service set up (RESEND_API_KEY); nothing sent'); return {followers: 0, emailed: 0}; }
   const today = pacificDay(now());
   const ids = await store.list();
   if (!ids.length) return {followers: 0, emailed: 0};
   const g = await loadSite();
+  // The gauges are read by the same daily job as everything else, so their read time says whether today's data is in.
+  const readAt = Date.parse(g.ORFF_CONDITIONS?.fetched_at || '');
+  if (waitForToday && !(readAt && pacificDay(readAt) === today)) { log('alerts: today\'s data is not in yet; waiting for the next run'); return {followers: 0, emailed: 0, waiting: true}; }
   const recs = (await Promise.all(ids.map(id => store.get(id).catch(() => null)))).filter(Boolean);
   const active = [];
   for (const rec of recs) {

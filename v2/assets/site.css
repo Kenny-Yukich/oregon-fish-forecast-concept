@@ -631,11 +631,23 @@ html:not(.no-eddy) .footer { padding-bottom: 108px; }
   html.ask-open, html.ask-open body { overflow: hidden; }
 }
 
+/* High-water line above the homepage list, folded permit rules, the search list's lead line, and the gauge reading that
+   moves into the report cell when the directory drops its gauge column. */
+.flood { display: flex; gap: 10px; align-items: flex-start; margin: 20px 0 0; padding: 14px 18px; border-radius: 16px; background: var(--paper-2); font-size: 15px; line-height: 1.45; }
+.flood .icon { flex: none; width: 1.3em; height: 1.3em; margin-top: 1px; color: var(--alert); }
+.fold { margin-top: 20px; border-top: 1px solid var(--line); }
+.fold summary { padding: 16px 0; min-height: 48px; font-weight: 600; cursor: pointer; }
+.fold summary:focus-visible { outline: 2px solid var(--river-deep); outline-offset: 3px; border-radius: 6px; }
+.fold .list { margin-top: 0; }
+.hero-suggest .hs-lead { display: block; padding: 10px 16px 6px; min-height: 0; font: 500 13px var(--mono); color: var(--muted); cursor: default; background: none; }
+.c-flow { display: none; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   /* Gauge column dropped: six columns for the six cells that stay (it was five, so the arrow wrapped to its own line). */
   .row a, .rows-head { grid-template-columns: 40px minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(0, 1.1fr) 96px 44px; }
   .row .c-cond, .rows-head .h-cond { display: none; }
+  .c-flow { display: block; margin-top: 6px; font-size: 14px; }
   .d-body > .inner { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {

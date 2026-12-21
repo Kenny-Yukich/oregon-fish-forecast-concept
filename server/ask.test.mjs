@@ -349,5 +349,11 @@ test('licenses and permits reach Eddy: the statewide rules once, and each water\
   const metolius = context.detail.get('metolius-river-grandview');
   assert.match(metolius, /No tribal permit covers the river: Warm Springs tribal permits do not cover the Metolius River/);
   assert.match(metolius, /Sources: ODFW Central Zone rules \(eRegulations\) \(dated 2026-01-06\): https:\/\/www\.eregulations\.com/);
-  assert.doesNotMatch(context.detail.get('rogue-river-touvelle'), /Licenses and permits,/, 'a water without notes gets only the statewide rules');
+  assert.doesNotMatch(context.detail.get('mckenzie-river-leaburg'), /Licenses and permits,/, 'a water without notes gets only the statewide rules');
+});
+
+test('every guide water in ODFW\'s Rogue-South Coast area tells steelhead anglers about the validation; others do not', () => {
+  const area = ['rogue-river-touvelle', 'rogue-river-grants-pass', 'rogue-river-gold-beach', 'chetco-river-loeb', 'elk-river-port-orford', 'sixes-river-cape-blanco'];
+  for (const id of area) assert.match(context.detail.get(id), /Rogue-South Coast Steelhead Validation as well as your license/, id);
+  for (const id of ['coquille-river-tidewater', 'coos-bay-boardwalk', 'umpqua-river-elkton']) assert.doesNotMatch(context.detail.get(id), /Steelhead Validation as well/, id);
 });

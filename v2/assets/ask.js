@@ -54,6 +54,8 @@
   let code = ls.get(CODE), pass = ls.get(PASS);
   const shopTest = ls.get(SHOP) === '1';
   const selling = !!config.sell || shopTest;
+  // Whether this visitor is shown a way to buy a pass (ask-config.js `offer`). Free questions work either way.
+  const offering = config.offer !== false || shopTest;
   if (config.private && !code && !pass && !selling && !paidSession) { noEddy(); return; }
   const proof = () => ({...(code ? {'x-eddy-key': code} : {}), ...(pass ? {'x-eddy-pass': pass} : {})});
   const setPass = value => { if (value && value !== pass) { pass = value; ls.set(PASS, value); } };
@@ -133,7 +135,7 @@
       '<textarea id="ask-input" rows="1" maxlength="' + MAX + '" placeholder="Ask Eddy about a river or lake" autocomplete="off"></textarea>' +
       '<button type="submit" class="ask-send" aria-label="Send question">' + icon('arrow-right-linear') + '</button>' +
     '</form>' +
-    '<p class="ask-note">Eddy is an AI built on Claude. It answers from this morning’s reports, gauges, counts and stocking on this site. When those do not have the answer it may check official sites such as ODFW and USGS, and it says so. It can be wrong. Check ODFW’s current rules before you fish.</p>';
+    '<p class="ask-note">Eddy is an AI built on Claude. It answers from the latest reports, gauges, counts and stocking on this site, updated daily. When those do not have the answer it may check official sites such as ODFW and USGS, and it says so. It can be wrong. Check ODFW’s current rules before you fish.</p>';
 
   const log = panel.querySelector('.ask-log'), form = panel.querySelector('form'), input = panel.querySelector('textarea');
   const reset = panel.querySelector('.ask-new'), status = panel.querySelector('[data-ask-status]'), planLine = panel.querySelector('.ask-plan');
@@ -158,7 +160,7 @@
     planLine.innerHTML = plan.access === 'paid'
       ? 'Eddy pass · ' + left + ' of ' + plan.limit + ' questions left today · <button type="button" class="ask-textbtn ask-manage">Manage subscription</button>'
       : plan.limit === 0 ? 'Eddy pass · ' + prices() + ' · <button type="button" class="ask-textbtn ask-offer">Get Eddy</button>'
-      : left + ' of ' + plan.limit + ' free questions left today · <button type="button" class="ask-textbtn ask-offer">Get Eddy</button>';
+      : left + ' of ' + plan.limit + ' free questions left today' + (offering ? ' · <button type="button" class="ask-textbtn ask-offer">Get Eddy</button>' : '');
     if (plan.test_mode) planLine.insertAdjacentHTML('beforeend', '<span class="ask-test">Stripe test mode: pay with card 4242 4242 4242 4242, any future date and CVC.</span>');
     planLine.hidden = false;
   }
@@ -166,6 +168,7 @@
   const priceWords = p => p.price.replace('/', ' a ');
   const prices = () => plansOf().map(p => esc(p.price)).join(' or ');
   function paywallHTML(info) {
+    if (!offering) return '<p><strong>' + esc(info?.message || 'You’ve used today’s free questions.') + '</strong></p><p>You get more tomorrow. Every water’s report, river readings, rules and permits are on its own page any time.</p>';
     const per = info?.paid_per_day || plan?.paid_per_day || 50;
     return '<p><strong>' + esc(info?.message || 'You’ve used today’s free questions.') + '</strong></p>' +
       '<p>An Eddy pass gets you up to ' + per + ' questions a day about every river and lake on the site, plus a morning email when something new happens on the waters you follow. Cancel anytime.</p>' +
@@ -341,7 +344,7 @@
       const on = !!alerts?.waters.some(w => w.key === id);
       slot.innerHTML = '<button type="button" class="follow-btn' + (on ? ' on' : '') + '" aria-pressed="' + on + '">' + icon(on ? 'check-circle-linear' : 'calendar-linear') + '<span>' + (on ? 'Following: alerts on' : 'Follow this water') + '</span></button>';
       if (!alerts) loadAlerts().then(() => { if (alerts.waters.some(w => w.key === id)) paintFollow(); }, () => {});
-    } else if (selling && shown) {
+    } else if (selling && shown && offering) {
       slot.innerHTML = '<button type="button" class="follow-btn" data-offer>' + icon('calendar-linear') + '<span>Get alerts for this water</span></button>';
     } else slot.innerHTML = '';
   }
@@ -428,7 +431,7 @@
   }
   function renderAll() {
     log.innerHTML = '';
-    const intro = bubble('guide', '<p>I’m Eddy. Ask me how a river looks this morning, where fish are moving or what ODFW is stocking. I know the ' + waters.length + ' guide waters in detail, plus ODFW’s stocking schedule and weekly reports for the rest of Oregon. I answer from that data and say when something is missing. If it is not there I may check official sites like ODFW, and I will tell you what came from the web.</p>');
+    const intro = bubble('guide', '<p>I’m Eddy. Ask me how a river looks today, where fish are moving or what ODFW is stocking. I know the ' + waters.length + ' guide waters in detail, plus ODFW’s stocking schedule and weekly reports for the rest of Oregon. I answer from that data and say when something is missing. If it is not there I may check official sites like ODFW, and I will tell you what came from the web.</p>');
     intro.classList.add('ask-intro');
     if (!history.length) intro.insertAdjacentHTML('beforeend', suggestions());
     for (const m of history) bubble(m.role, m.role === 'user' ? '<p>' + esc(m.content).replace(/\n/g, '<br>') + '</p>' : format(m.content));
@@ -509,7 +512,7 @@
         if (plan) { plan.remaining = 0; renderPlan(); }
         out.classList.add('ask-paywall');
         body.innerHTML = paywallHTML(end);
-        status.textContent = (end.message || '') + ' Get an Eddy pass to keep asking.';
+        status.textContent = (end.message || '') + (offering ? ' Get an Eddy pass to keep asking.' : ' You get more tomorrow.');
       } else {
         const note = end?.type === 'refusal' || end?.type === 'limit' ? end.message : end?.type === 'stopped' ? 'Stopped.' : end?.message || 'Eddy did not answer. Try again.';
         out.classList.add('ask-error');

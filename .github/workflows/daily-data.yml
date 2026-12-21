@@ -2,7 +2,10 @@ name: Daily data
 
 on:
   schedule:
-    - cron: '41 13 * * *'   # daily, about 6:41 am Pacific
+    # GitHub starts scheduled runs late, often by four to eight hours, so the first is set for 1:17 am Pacific (2:17 in summer)
+    # to land before people leave to fish. The second is a backup: the "due" job skips it when the data is already fresh.
+    - cron: '17 9 * * *'
+    - cron: '17 13 * * *'
   workflow_dispatch:
   pull_request:
     paths:
@@ -23,13 +26,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A scheduled run does nothing when the gauges were read in the last 8 hours. Manual runs and pull requests always go ahead.
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
+      - id: check
+        run: |
+          read_at=$(grep -o '"fetched_at": *"[^"]*"' data/conditions.js | head -1 | cut -d'"' -f4)
+          age=$(( ( $(date +%s) - $(date -d "${read_at:-2000-01-01}" +%s) ) / 3600 ))
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$age" -lt 8 ]; then echo "run=false" >> "$GITHUB_OUTPUT"; echo "Data is $age hours old. Skipping."; else echo "run=true" >> "$GITHUB_OUTPUT"; echo "Data is $age hours old. Updating."; fi
   update:
+    needs: due
+    if: needs.due.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       STRICT: ${{ github.event_name == 'pull_request' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -42,24 +64,29 @@ jobs:
       - name: Fetch National Weather Service forecasts and alerts
         continue-on-error: true
         run: node scripts/fetch-weather.mjs
-      # Claude only reads a source when it changed (a new WDFW creel PDF or new ODFW rules text), so pull requests only check the script parses.
+      # ODFW's weekly zone reports, in ODFW's own words. No API key. A failure keeps yesterday's text. Runs before the step below,
+      # which picks out what they say about each guide water.
+      - name: Read ODFW weekly fishing reports by zone
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/fetch-odfw-reports.mjs
+      # Claude only reads a source when it changed (a new WDFW creel PDF, or new ODFW rules or zone text), so pull requests only check the script parses.
       - name: Check the reports and rules script
         if: github.event_name == 'pull_request'
         run: node --check scripts/fetch-reports.mjs
-      - name: Read WDFW creel reports and ODFW regulation updates
+      - name: Read WDFW creel reports, ODFW regulation updates and ODFW zone reports
+        id: reports
         if: github.event_name != 'pull_request'
         continue-on-error: true
         timeout-minutes: 10
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Exit with an error when a source fails (an expired key, a changed page). The rest of the day's data still
+          # commits; the last step then turns the run red so the failure is seen.
+          STRICT: '1'
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund @anthropic-ai/sdk@0.135.0
           node scripts/fetch-reports.mjs
-      # ODFW's weekly zone reports, in ODFW's own words, for Eddy. No API key. A failure keeps yesterday's text.
-      - name: Read ODFW weekly fishing reports by zone
-        continue-on-error: true
-        timeout-minutes: 5
-        run: node scripts/fetch-odfw-reports.mjs
       - name: Verify Oregon data relationships
         run: node scripts/check-data.mjs
       - name: Commit updated data
@@ -72,3 +99,10 @@ jobs:
           git add $files
           git commit -m "Update daily fish counts, stocking, river conditions, weather and reports"
           git push
+      # Rules drive closure notices and keep closed species off the targets. A failed read keeps yesterday's rules, so a
+      # new closure could be missed: fail the run (GitHub emails the owner) instead of passing quietly.
+      - name: Fail the run if the reports and rules read failed
+        if: github.event_name != 'pull_request' && steps.reports.outcome == 'failure'
+        run: |
+          echo "::error title=ODFW rules and WDFW reports not updated::The read failed (see the step above). The site kept the previous rules, so a new closure may be missing. Check the ANTHROPIC_API_KEY secret first."
+          exit 1
