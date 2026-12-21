@@ -1,5 +1,6 @@
 /* Fishing scores, shown to every visitor.
-   The formula is transparent and uses only data already on the site: the dated report's wording and age,
+   The formula is transparent and uses only data already on the site: the dated report's wording and age
+   (the wording fades to neutral between 14 and 60 days old),
    dam counts against last year, USGS flow and water temperature, and ODFW stocking. A newer WDFW creel report
    from data/auto-reports.js stands in for the dated report. It has not yet been
    checked against catch results. A rules notice withholds a score unless the record names the species that can
@@ -50,19 +51,31 @@
   // ODFW in-season rules from the same file never withhold a score; an active closure or restriction adds a note.
   const activeRule = (w, t) => (window.ORFF_AUTO?.rules?.[w.id] || []).some(r => (r.kind === 'closure' || r.kind === 'restriction') && r.effective_from <= t && (!r.effective_to || t <= r.effective_to));
 
+  // A report's wording fades toward neutral as it ages: full strength for two weeks, gone by 60 days.
+  // An old good report should not keep a water near the top, and an old slow one should not keep it down.
+  const TONE_FULL_DAYS = 14, TONE_GONE_DAYS = 60, TONE_NEUTRAL = 55;
+  const TONE_FADE_NOTE = ' Report wording counts in full for two weeks, then fades to neutral by 60 days.';
+  function toneFactor(raw, word, reportedOn, reason) {
+    const age = days(reportedOn, today());
+    const k = clamp(1 - (age - TONE_FULL_DAYS) / (TONE_GONE_DAYS - TONE_FULL_DAYS), 0, 1);
+    const value = Math.round(TONE_NEUTRAL + (raw - TONE_NEUTRAL) * k);
+    const display = k === 1 ? word : word + ', ' + age + ' days old' + (k === 0 ? ', no longer counted' : ', fading');
+    // `spent`: the wording no longer moves the score, so it does not count toward confidence either.
+    return {key: 'tone', value, word, display, spent: k === 0, reason: reason + (k < 1 ? TONE_FADE_NOTE : '')};
+  }
   function reportTone(w) {
     const a = autoReport(w);
     if (a) {
-      const value = AUTO_TONE[a.signal] ?? 55;
-      return {key: 'tone', value, display: value >= 75 ? 'Positive' : value >= 45 ? 'Mixed' : 'Slow', reason: 'WDFW creel report, ' + a.period + ': “' + a.summary + '”'};
+      const raw = AUTO_TONE[a.signal] ?? 55;
+      return toneFactor(raw, raw >= 75 ? 'Positive' : raw >= 45 ? 'Mixed' : 'Slow', a.reported_on, 'WDFW creel report, ' + a.period + ': “' + a.summary + '”');
     }
     const r = w.planning.report;
     if (!r?.reported_on) return null;
     const text = r.summary;
     const pos = POSITIVE.test(text), neg = NEGATIVE.test(text), mixed = MIXED.test(text);
-    const value = pos && !neg ? (mixed ? 65 : 80) : neg && !pos ? 30 : pos && neg ? 55 : mixed ? 50 : 55;
-    const word = value >= 75 ? 'Positive' : value >= 60 ? 'Mostly positive' : value >= 45 ? 'Mixed' : 'Slow';
-    return {key: 'tone', value, display: word, reason: '“' + text + '”'};
+    const raw = pos && !neg ? (mixed ? 65 : 80) : neg && !pos ? 30 : pos && neg ? 55 : mixed ? 50 : 55;
+    const word = raw >= 75 ? 'Positive' : raw >= 60 ? 'Mostly positive' : raw >= 45 ? 'Mixed' : 'Slow';
+    return toneFactor(raw, word, r.reported_on, '“' + text + '”');
   }
   function reportFreshness(w) {
     const a = autoReport(w), r = a || w.planning.report;
@@ -190,7 +203,7 @@
       if (raised > value) { value = raised; factors.push({...angler, label: LABELS.angler, weight}); }
     }
     const unverified = p.alerts.filter(a => a.status === 'unverified').length;
-    const counted = factors.filter(f => f.key !== 'angler').length;
+    const counted = factors.filter(f => f.key !== 'angler' && !f.spent).length;
     // Caps keep a thin score from reading as a sure thing.
     const season = flowSeason(w), liveFlow = factors.some(f => f.key === 'cond');
     if (season) notes.push(season.note);
