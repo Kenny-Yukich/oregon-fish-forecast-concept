@@ -12,7 +12,7 @@ import { lineKey } from './fetch-odfw-reports.mjs';
 let Anthropic;   // loaded in main, so the tests can import the helpers without the SDK
 const OUT = new URL('../data/auto-reports.js', import.meta.url);
 const ZONES_FILE = new URL('../data/odfw-reports.js', import.meta.url);
-const ZONE_PROMPT = 1;    // raise this when zonePrompt or its fields change, so the next run reads the zones again
+const ZONE_PROMPT = 2;    // raise this when zonePrompt or its fields change, so the next run reads the zones again
 const STRICT = process.env.STRICT === '1';
 const MODEL = 'claude-opus-5-5';
 export const WDFW_URL = 'https://wdfw.wa.gov/fishing/reports/creel/southwest';
@@ -74,13 +74,13 @@ const RULES_SCHEMA = waterIds => ({
   }}}
 });
 
-const SCOPES = ['reach', 'water', 'area'];
+const SCOPES = ['reach', 'water', 'area'], CAUTIONS = ['none', 'hazard', 'access'];
 const ZONE_SCHEMA = waterIds => ({
   type: 'object', additionalProperties: false, required: ['reports'],
   properties: {reports: {type: 'array', items: {
-    type: 'object', additionalProperties: false, required: ['water_id', 'zone', 'quote', 'item_date', 'species', 'scope', 'coverage', 'signal', 'caution'],
+    type: 'object', additionalProperties: false, required: ['water_id', 'zone', 'quote', 'item_date', 'species', 'scope', 'coverage', 'signal', 'caution', 'caution_kind'],
     properties: {water_id: {type: 'string', enum: waterIds}, zone: {type: 'string'}, quote: {type: 'string'}, item_date: {type: 'string'}, species: {type: 'array', items: {type: 'string'}},
-      scope: {type: 'string', enum: SCOPES}, coverage: {type: 'string'}, signal: {type: 'string', enum: SIGNALS}, caution: {type: 'string'}}
+      scope: {type: 'string', enum: SCOPES}, coverage: {type: 'string'}, signal: {type: 'string', enum: SIGNALS}, caution: {type: 'string'}, caution_kind: {type: 'string', enum: CAUTIONS}}
   }}}
 });
 
@@ -151,22 +151,23 @@ ${list}
 Return at most one entry per guide water, and only when a report says something about fishing there. Several guide waters can share one passage.
 
 What does not count, so leave it out:
-- Rules, seasons, license or validation requirements, bag limits, health advisories, and stocking tables or schedules with nothing about fishing.
+- Rules, seasons, license or validation requirements, bag limits, health advisories, and stocking tables or schedules. A sentence saying a listed water was recently stocked does count, as neutral.
 - A passage about a different stretch of the same river. The lower Deschutes around Trout Creek says nothing about the river near the mouth or above Lake Billy Chinook. "Rogue River, middle" is the Grants Pass area, the lower Rogue is near Gold Beach, and the upper Rogue is below Lost Creek Reservoir.
 - A water that only shares part of its name: "Fall Chinook" is not Fall River, and the Wallowa River is not Wallowa Lake.
 - A passage that says there are no recent reports.
-When two passages cover one water, use the one closest to the reach, then the one that says the most about how fishing is now.
+When two passages cover one water, use the one about the fish listed for that water, then the one closest to the reach, then the one that says the most about how fishing is now.
 
 Fields:
 - water_id: the guide water, from the list only.
 - zone: the zone slug the passage came from, exactly as given.
-- quote: one or two whole consecutive sentences copied word for word from the report, at most 45 words, that best say how the water is fishing. Do not change, join or shorten anything.
+- quote: one or two whole consecutive sentences copied word for word from the report, at most 45 words, that best say how the water is fishing. Do not change, join or shorten anything. Pick sentences that make sense on their own: not one that opens with "It's" or "They" when what it refers to is left out, and what is being caught or how the river looks rather than advice on tackle or technique.
 - item_date: the date printed with that water's own entry, such as "Last updated 12/15/26", as an ISO date (YYYY-MM-DD). "" when the entry has none. Do not use the date of the whole page.
 - species: the fish the quote is about, in plain words such as "trout", "winter steelhead" or "coho". [] when it names none.
 - scope: "reach" when the passage names this stretch or a place in it; "water" when it names this water without saying which part; "area" when it only covers a wider area or lists several rivers together.
 - coverage: one short sentence saying what ground the passage covers compared with the guide reach. No dashes as punctuation.
-- signal: how fishing is now, from the words alone. positive (good, consistent, high catch rates, fishing well), mixed (some fish, just starting, slow success), negative (slow, poor, winding down, too early), or neutral (names the water as an option, says fish are present, or describes conditions without saying how fishing is). A hope or a tip ("should be good", "can be a good place to try") is neutral unless recent catches are also reported.
-- caution: one whole sentence copied word for word from the report when it warns that ice, snow, closed roads, closed ramps, very low water or dirty water limits fishing at this water now. "" when there is none.
+- signal: how fishing is now, from the words alone. positive (good, consistent, high catch rates, fishing well), mixed (some fish, just starting, slow success), negative (slow, poor, winding down, too early with no sign of fish yet), or neutral (names the water as an option, says fish are present, or describes conditions without saying how fishing is). A hope or a tip ("should be good", "can be a good place to try") is neutral unless recent catches are also reported. When the passage gives only the usual timing ("usually picks up in January"), it is mixed if it says a few fish may be in now, and negative if it does not.
+- caution: one whole sentence copied word for word, different from the quote, that a person should know before driving to this water now. "" when there is none. Do not use it for river flow, clarity or temperature (the site has live gauges), for forecasts, for tips, or for one closed ramp when another is open.
+- caution_kind: "hazard" when the caution is about something unsafe or a blocked way in: thin or forming ice, snow, or closed or blocked roads. "access" when it is about closed ramps or a water too low for the usual launch, and people can still fish. "none" when caution is "".
 
 Return an empty list when nothing qualifies.`;
 }
@@ -182,16 +183,18 @@ export function cleanZoneReports(list, zones, ids, today, log = () => {}) {
     if (!z || !ids.has(r.water_id) || out[r.water_id] || quote.length < 15) continue;
     const lines = z.text.split('\n'), at = lines.findIndex(l => squash(l).includes(squash(quote)));
     if (at < 0) { log(`  dropped ${r.water_id}: the quote is not in the ${r.zone} text word for word`); continue; }
-    let on = z.lines?.[lineKey(lines[at])] || z.changed_on, printed = false;
+    const key = lineKey(lines[at]);
+    let on = z.lines?.[key] || z.changed_on, printed = false;
     if (ISO.test(r.item_date)) {
       const [y, m, d] = r.item_date.split('-').map(Number);
       const shown = new RegExp(`\\b0?${m}/0?${d}/(?:20)?${String(y).slice(2)}\\b`).test(z.text);
       if (shown && r.item_date <= today && r.item_date >= addDays(today, -ZONE_DATE_DAYS)) { on = r.item_date; printed = true; }
     }
-    const caution = String(r.caution || '').replace(/\s+/g, ' ').replace(/^- /, '').trim();
+    let caution = String(r.caution || '').replace(/\s+/g, ' ').replace(/^- /, '').trim();
+    if (!squash(z.text).includes(squash(caution)) || squash(quote).includes(squash(caution))) caution = '';
     out[r.water_id] = {water_id: r.water_id, kind: 'odfw', zone: z.name, reported_on: on, printed_date: printed, summary: quote, coverage: plain(r.coverage),
       species: (r.species || []).map(plain).filter(Boolean), scope: SCOPES.includes(r.scope) ? r.scope : 'area', signal: SIGNALS.includes(r.signal) ? r.signal : 'neutral',
-      caution: caution && squash(z.text).includes(squash(caution)) ? caution : '', source: 'ODFW ' + z.name + ' report', url: z.url};
+      caution, caution_kind: caution ? (r.caution_kind === 'access' ? 'access' : 'hazard') : '', ...(!printed && z.unsure?.[key] ? {oldest: z.unsure[key]} : {}), source: 'ODFW ' + z.name + ' report', url: z.url};
   }
   return out;
 }

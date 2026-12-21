@@ -154,7 +154,7 @@ Open `#/stocking` from the main navigation.
 ## Fishing scores
 
 - **Field checks.** `data/field-checks.js` holds first-hand trip checks by the site owner. A check moves that water's score up or down for 14 days (25% weight). Its wording stays in the background: the score breakdown only shows "Field check", a one-word result and the date.
-- **Caps.** High water caps a river at 40 and rising water at 54. An ODFW warning about ice, snow or closed access caps a water at 60. One input alone stops at 70. A score needs three inputs, and on a river a live flow reading, to reach Excellent; otherwise it is capped at Good. A flow that falls below half its 7-day median reads "Dropping sharply".
+- **Caps.** High water caps a river at 40 and rising water at 54. An ODFW warning about ice, snow or a blocked road caps a water at 60; a closed ramp is noted but does not change the score. One input alone stops at 70. A score needs three inputs, and on a river a live flow reading, to reach Excellent; otherwise it is capped at Good. A flow that falls below half its 7-day median reads "Dropping sharply".
 - **Irrigation switches.** `data/flow-seasons.js` lists rivers whose flow changes sharply when irrigation season starts (April to mid-May) or ends (October to mid-November): the Crooked below Bowman Dam and the Deschutes below Bend. In those windows the page and short-list card carry a note, and a river with no live flow reading is capped at Fair.
 
 Every visitor sees the scores for free. Eddy, the AI assistant, can be sold as a pass ($4.99 a month or $39.99 a year) that also brings morning email alerts for the waters a guest follows (see server/README.md). Selling is built, but the offer is hidden (`offer: false` in `assets/ask-config.js`) until the site has contact, privacy, terms and refund pages. Free questions still work, and existing passes keep working. The formula lives in `assets/member-preview.js` and both designs use it.
@@ -173,7 +173,7 @@ Every visitor sees the scores for free. Eddy, the AI assistant, can be sold as a
   - Either way, the notice stays visible.
 - **Report age.** Report tone counts in full for 14 days, then fades in a straight line to neutral (55) by 60 days, for good and slow reports alike. A report 60 or more days old is not an input. A passage about a whole basin counts at half strength and adds no confidence.
 - **Missing inputs.** Missing inputs are skipped and lower confidence, and unverified rule notices lower it too. A water needs a current report, a dam count or a stocking record to be scored; a gauge alone is not enough.
-- **Homepage list.** Up to five waters scoring 50 or better, one reach per river, leaving out any held down by high water or an ODFW warning. When five or more gauged reaches are high, a line above the list says so.
+- **Homepage list.** Up to five waters scoring 56 or better (55 is neutral), one reach per river, leaving out any held down by high water or an ODFW warning. When five or more gauged reaches are high, a line above the list says so.
 - **Undated reports.** Crooked River below Opal Springs has no dated fishing report; missing report inputs remain unavailable.
 - **Where scores appear.** In the directory, a score shows under each water's name, with a **Best score first** sort. Water pages show the score with a breakdown of every input and its source.
 - **Not yet tested against catches.** The formula has not been checked against catch results. Scores are shown without a label on the site.

@@ -10,7 +10,7 @@ const zones = {'central-zone': {name: 'Central Zone', url: 'https://myodfw.com/x
   text: 'Central Zone -\n- Reports of consistent trout fishing on the lower Deschutes around the Trout Creek area.\n- Fall River has been fishing well.\nHOWARD PRAIRIE: trout\nSeveral anglers have reported high catch rates. The county ramps are closed. Last updated 5/28/30.'}};
 zones['central-zone'].lines = {[lineKey('- Reports of consistent trout fishing on the lower Deschutes around the Trout Creek area.')]: '2030-05-01'};
 const ids = new Set(['a', 'b', 'c', 'd']);
-const row = (o) => ({water_id: 'a', zone: 'central-zone', quote: 'Reports of consistent trout fishing on the lower Deschutes around the Trout Creek area.', item_date: '', species: ['trout'], scope: 'reach', coverage: 'This stretch.', signal: 'positive', caution: '', ...o});
+const row = (o) => ({water_id: 'a', zone: 'central-zone', quote: 'Reports of consistent trout fishing on the lower Deschutes around the Trout Creek area.', item_date: '', species: ['trout'], scope: 'reach', coverage: 'This stretch.', signal: 'positive', caution: '', caution_kind: 'none', ...o});
 
 test('the server and the reader file a line under the same key', () => { for (const l of ['- Fall River’s fishing WELL!', 'a  b']) assert.equal(lineKey(l), reader.lineKey(l)); });
 test('a line keeps the first day it was read when the rest of the page changes', () => {
@@ -19,11 +19,11 @@ test('a line keeps the first day it was read when the rest of the page changes',
   assert.deepEqual(Object.values(now), ['2030-01-01', '2030-02-01']);
 });
 test('a quote must be in the zone text word for word, and takes its line’s date or the date printed with it', () => {
-  const out = cleanZoneReports([row(), row({water_id: 'b', quote: 'Fall River has been fishing great.'}), row({water_id: 'c', quote: 'Several anglers have reported high catch rates.', item_date: '2030-05-28', caution: 'The county ramps are closed.'}),
+  const out = cleanZoneReports([row(), row({water_id: 'b', quote: 'Fall River has been fishing great.'}), row({water_id: 'c', quote: 'Several anglers have reported high catch rates.', item_date: '2030-05-28', caution: 'The county ramps are closed.', caution_kind: 'access'}),
     row({water_id: 'd', quote: 'Fall River has been fishing well.', item_date: '2030-05-30', caution: 'Watch for sharks.'}), row({water_id: 'zz'})], zones, ids, '2030-06-02');
   assert.deepEqual(Object.keys(out), ['a', 'c', 'd'], 'a reworded quote and an unknown water are dropped');
   assert.deepEqual([out.a.reported_on, out.a.printed_date], ['2030-05-01', false]);
-  assert.deepEqual([out.c.reported_on, out.c.printed_date, out.c.caution], ['2030-05-28', true, 'The county ramps are closed.']);
+  assert.deepEqual([out.c.reported_on, out.c.printed_date, out.c.caution, out.c.caution_kind], ['2030-05-28', true, 'The county ramps are closed.', 'access']);
   assert.deepEqual([out.d.reported_on, out.d.printed_date, out.d.caution], ['2030-06-01', false, ''], 'a date or warning that is not in the text is not used');
 });
 
@@ -48,13 +48,23 @@ test('high water caps the score whatever the report and the water temperature sa
   setup({line: {}, flow: 4400}, s => { assert.ok(s.value <= 40, String(s.value)); assert.equal(s.water, 'high'); assert.ok(s.held); assert.match(s.notes[0], /^High water: 4\.4 times/); });
   setup({line: {}, flow: 1700}, s => { assert.ok(s.value <= 54); assert.equal(s.water, 'up'); });
 });
-test('an ODFW warning holds a water down and is said first', () => setup({line: {caution: 'Be wary of thin ice.'}}, s => { assert.ok(s.value <= 60 && s.held); assert.match(s.notes[0], /thin ice/); }));
+test('an ice or snow warning holds a water down and is said first; a closed ramp is only noted', () => {
+  setup({line: {caution: 'Be wary of thin ice.', caution_kind: 'hazard'}}, s => { assert.ok(s.value <= 60 && s.held); assert.match(s.notes[0], /thin ice/); });
+  setup({line: {caution: 'The ramps are closed.', caution_kind: 'access'}}, s => { assert.ok(s.value > 60 && !s.held); assert.match(s.notes[0], /ramps are closed/); });
+});
+test('a line that may be older than its first-read day is aged from the earliest it could be', () => {
+  const lines = zones['central-zone'].lines, key = Object.keys(lines)[0];
+  const z = {'central-zone': {...zones['central-zone'], unsure: {[key]: '2030-04-10'}}};
+  assert.equal(cleanZoneReports([row()], z, ids, '2030-06-02').a.oldest, '2030-04-10');
+  setup({line: {oldest: '2030-04-01'}}, s => assert.equal(s.status, 'insufficient'));
+  assert.match(P.odfwDate({reported_on: '2030-06-08', oldest: '2030-05-20'}), /^undated, posted between May 20 and Jun 8$/);
+});
 test('an area-wide line counts half and adds no confidence', () => setup({line: {scope: 'area'}}, s => { assert.equal(s.confidence, 'Low'); assert.equal(s.used, 1); }));
 test('a tidal gauge is not read as high or low water', () => {
   const id = 'columbia-river-chinook-landing';
   setup({line: null, id, st: 'USGS-14144700', flow: 50000, median7: 129000, median30: 129000}, () => { const c = P.conditions(water(id)); assert.equal(c?.water ?? null, null); assert.doesNotMatch(c?.display || '', /below|above|Dropping/); });
 });
-test('Eddy is told a line’s own age and any warning', () => setup({line: {caution: 'Be wary of thin ice.'}}, () => {
+test('Eddy is told a line’s own age and any warning', () => setup({line: {caution: 'Be wary of thin ice.', caution_kind: 'hazard'}}, () => {
   const ctx = buildContext(g, '2030-06-10');
   assert.match(ctx.detail.get(TC), /Latest report \(ODFW Central Zone report, undated; this line has been on ODFW's page since at least 2030-06-08/);
   assert.match(ctx.detail.get(TC), /ODFW warns: "Be wary of thin ice\."/);

@@ -57,6 +57,8 @@ export function lineDates(text, old, today) {
   for (const line of text.split('\n')) if (line.length > 20) { const k = lineKey(line); out[k] = old?.lines?.[k] || today; }
   return out;
 }
+// Lines first read on a day when the page had until then been cut short: they may be as old as the date given here.
+const stillUnsure = (old, lines) => { const kept = Object.entries(old?.unsure || {}).filter(([k]) => lines[k]); return kept.length ? {unsure: Object.fromEntries(kept)} : {}; };
 
 async function main() {
   const today = pacificDate(Date.now());
@@ -76,7 +78,8 @@ async function main() {
       if (!text) throw new Error('no report text found on the page');
       if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS).replace(/\s+\S*$/, '') + ' …';
       const hash = createHash('sha256').update(text).digest('hex').slice(0, 16);
-      zones[slug] = {name, url, text, dated: writtenDate(text), changed_on: old?.hash === hash ? old.changed_on : today, read_on: today, hash, lines: lineDates(text, old, today)};
+      const lines = lineDates(text, old, today);
+      zones[slug] = {name, url, text, dated: writtenDate(text), changed_on: old?.hash === hash ? old.changed_on : today, read_on: today, hash, lines, ...stillUnsure(old, lines)};
       console.log(`${name}: ${text.length} characters${old?.hash === hash ? ', unchanged' : ', new text'}`);
     } catch (e) {
       failed++;
@@ -89,7 +92,9 @@ async function main() {
    Written by scripts/fetch-odfw-reports.mjs every morning; edit that script, not this file.
    - text: the report as published. dated: a date written in the report, when it has one.
    - changed_on: the first day this exact text was read (most pages carry no date). read_on: the last successful read.
-   - lines: the first day each line of the text was read, by a short key of the line. */\n`;
+   - lines: the first day each line of the text was read, by a short key of the line.
+   - unsure: lines that may be older than their first day, with the earliest they could be. The Southwest page was cut off
+     before these until Dec 21, 2026. */\n`;
   writeFileSync(OUT, header + 'window.ORFF_ODFW_REPORTS = ' + JSON.stringify({checked_on: today, source: 'https://myodfw.com/recreation-report/fishing-report', zones}) + ';\n');
   console.log(`Wrote data/odfw-reports.js: ${Object.keys(zones).length} zones${failed ? `, ${failed} failed` : ''}.`);
   if (STRICT && failed) process.exit(1);

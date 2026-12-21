@@ -45,6 +45,7 @@
   const mapsRoute = dest => 'https://www.google.com/maps/dir/?' + new URLSearchParams({api: '1', origin, destination: dest, travelmode: 'driving'});
 
   // A newer WDFW creel report from data/auto-reports.js stands in for the record's report; the score formula decides which.
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const autoReport = w => window.ORFFPreview?.autoReport?.(w) || null;
   const latest = w => autoReport(w) || w.planning.report;
   // ODFW in-season rules from the same file that have not ended.
@@ -53,10 +54,10 @@
   function freshness(w) {
     const r = latest(w);
     if (!r?.reported_on) return {cls: 'none', text: 'No dated report', age: Infinity};
-    const age = daysBetween(r.reported_on, today());
+    const age = daysBetween(r.oldest || r.reported_on, today());
     // ODFW's zone pages rarely date a line, so an undated one is given by the first day this site read it.
     const since = r.kind === 'odfw' && !r.printed_date;
-    return {cls: age <= 10 && !since ? 'fresh' : age > 30 ? 'stale' : '', text: since ? 'ODFW, since ' + fmtDate(r.reported_on) : (r.kind === 'odfw' ? 'ODFW, ' : 'Reported ') + fmtDate(r.reported_on), age};
+    return {cls: age <= 10 && !since ? 'fresh' : age > 30 ? 'stale' : '', text: r.oldest ? 'ODFW, ' + fmtDate(r.oldest) + ' to ' + fmtDate(r.reported_on) : since ? 'ODFW, since ' + fmtDate(r.reported_on) : (r.kind === 'odfw' ? 'ODFW, ' : 'Reported ') + fmtDate(r.reported_on), age};
   }
   // When the daily data was last read, in Pacific time: "Dec 21, 1:51 PM".
   function updatedAt() {
@@ -224,7 +225,7 @@
       : pick.key === 'tone' ? (pick.word || pick.display) + ' report' + (r?.reported_on ? ', ' + fmtDate(r.reported_on) : '')
       : pick.display;
   }
-  const PICK_MIN = 50;
+  const PICK_MIN = 56;
   function shortlist() {
     // One reach per river, its best, so a river with several reaches does not fill the list.
     const seen = new Set();
@@ -253,7 +254,7 @@
           '<span class="p-verdict"><span class="p-line"><span class="p-score num"><span class="sr-only">' + kind + esc(speciesWord(w)) + ': </span>' + s.value + '<i>/100</i></span>' +
           '<span class="p-for" aria-hidden="true">for ' + esc(speciesWord(w)) + '</span></span>' +
           '<span class="p-why">' + esc(why) + '</span>' +
-          (old || note || storm ? '<span class="p-notes">' + (old ? '<span>' + (f.age === Infinity ? 'No dated report' : latest(w).kind === 'odfw' && !latest(w).printed_date ? 'On ODFW’s page since at least ' + fmtDate(rd) : 'Latest report ' + fmtDate(rd)) + '</span>' : '') +
+          (old || note || storm ? '<span class="p-notes">' + (old ? '<span>' + (f.age === Infinity ? 'No dated report' : latest(w).kind === 'odfw' && !latest(w).printed_date ? cap(window.ORFFPreview.odfwDate(latest(w), fmtDate)) : 'Latest report ' + fmtDate(rd)) + '</span>' : '') +
             (storm ? '<span class="p-warn">' + icon('danger-triangle-linear') + esc(storm.event) + (Date.parse(storm.ends) ? ' until ' + new Date(storm.ends).toLocaleString('en-US', {weekday: 'short', hour: 'numeric', timeZone: 'America/Los_Angeles'}) : '') + '</span>' : '') +
             (note ? '<span class="p-warn">' + icon('danger-triangle-linear') + esc(note) + '</span>' : '') + '</span>' : '') + '</span>' +
           '<span class="p-go" aria-hidden="true">' + icon('arrow-right-linear') + '</span></a></li>';
@@ -479,8 +480,8 @@
 
     const report = '<section aria-labelledby="r-h"><p class="eyebrow">Latest report</p><h2 id="r-h" class="sr-only">Latest report</h2>' + (auto?.kind === 'odfw'
       ? '<p class="quote" data-reveal>“' + esc(auto.summary) + '”</p>' +
-        '<div class="quote-meta"><span class="chip ' + f.cls + '">' + (auto.printed_date ? 'Updated ' : 'On ODFW’s page since at least ') + esc(fmtDate(auto.reported_on)) + '</span>' + ext(auto.url, auto.source) + '</div>' +
-        (auto.caution && auto.caution !== auto.summary ? '<div class="notice" style="margin-top:24px" data-reveal><div class="notice-label">' + icon('danger-triangle-linear') + 'ODFW warns</div><p>“' + esc(auto.caution) + '”</p></div>' : '') +
+        '<div class="quote-meta"><span class="chip ' + f.cls + '">' + esc(cap(window.ORFFPreview.odfwDate(auto, fmtDate))) + '</span>' + ext(auto.url, auto.source) + '</div>' +
+        (auto.caution ? '<div class="notice" style="margin-top:24px" data-reveal><div class="notice-label">' + icon('danger-triangle-linear') + (auto.caution_kind === 'hazard' ? 'ODFW warns' : 'ODFW on access') + '</div><p>“' + esc(auto.caution) + '”</p></div>' : '') +
         '<div class="callout" data-reveal><strong>Where this report applies</strong>' + esc(auto.coverage) + ' Picked out automatically from ODFW’s current weekly report, in ODFW’s words.</div>' +
         (p.report?.reported_on ? '<p class="small" style="margin-top:16px"><b>Earlier, ' + time(p.report.reported_on) + ':</b> ' + esc(p.report.summary) + '</p>' : '')
       : auto

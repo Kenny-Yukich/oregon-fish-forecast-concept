@@ -85,13 +85,16 @@
 
   // A report's wording fades toward neutral as it ages: full strength for two weeks, gone by 60 days. After that it is not
   // an input. An old good report should not keep a water near the top, and an old slow one should not keep it down.
+  // An ODFW line's date in words, and the day its age is counted from: the earliest it could have been written.
+  const odfwDate = (r, fmt = short) => r.printed_date ? 'updated ' + fmt(r.reported_on) : r.oldest ? 'undated, posted between ' + fmt(r.oldest) + ' and ' + fmt(r.reported_on) : 'on ODFW’s page since at least ' + fmt(r.reported_on);
+  const reportDay = r => r?.oldest || r?.reported_on || null;
   const TONE_FULL_DAYS = 14, TONE_GONE_DAYS = 60, TONE_NEUTRAL = 55;
   const TONE_FADE_NOTE = ' A report counts in full for two weeks, then fades to neutral by 60 days.';
-  const reportAge = w => { const r = autoReport(w) || w.planning.report; return r?.reported_on ? days(r.reported_on, today()) : null; };
+  const reportAge = w => { const r = autoReport(w) || w.planning.report; return reportDay(r) ? days(reportDay(r), today()) : null; };
   function reportTone(w) {
     const a = autoReport(w), r = a || w.planning.report;
     if (!r?.reported_on) return null;
-    const age = days(r.reported_on, today());
+    const age = days(reportDay(r), today());
     if (age >= TONE_GONE_DAYS) return null;
     let raw, word, reason, thin = false;
     if (a) {
@@ -99,7 +102,7 @@
       if (a.kind === 'odfw') {
         // A passage about a whole basin or a list of rivers says less about this one: half strength, and not an input for confidence.
         if (a.scope === 'area') { raw = Math.round((raw + TONE_NEUTRAL) / 2); thin = true; word += ', area-wide'; }
-        reason = a.source + ', ' + (a.printed_date ? 'updated ' : 'on ODFW’s page since at least ') + short(a.reported_on) + ': “' + a.summary + '”';
+        reason = a.source + ', ' + odfwDate(a) + ': “' + a.summary + '”';
       } else reason = 'WDFW creel report, ' + a.period + ': “' + a.summary + '”';
     } else {
       const text = r.summary, pos = POSITIVE.test(text), neg = NEGATIVE.test(text), mixed = MIXED.test(text);
@@ -262,7 +265,10 @@
     const cond = factors.find(f => f.key === 'cond'), auto = autoReport(w), hold = [];
     if (cond?.water === 'high') { hold.push('High water: ' + cond.times[0].toFixed(1) + ' times its ' + cond.times[1] + ' level, so the score is capped at ' + CAP_HIGH + '. Expect fast, often muddy water.'); value = Math.min(value, CAP_HIGH); }
     else if (cond?.water === 'up') { hold.push('Water is up: ' + cond.times[0].toFixed(1) + ' times its ' + cond.times[1] + ' level, so the score is capped at ' + CAP_UP + '.'); value = Math.min(value, CAP_UP); }
-    if (auto?.caution && days(auto.reported_on, t) < TONE_GONE_DAYS) { hold.push('ODFW warns: “' + auto.caution + '” The score is capped at ' + CAP_CAUTION + '.'); value = Math.min(value, CAP_CAUTION); }
+    // Ice, snow or a blocked road holds the score down. A closed ramp is only noted: people can still fish from the bank.
+    const caution = auto?.caution && days(reportDay(auto), t) < TONE_GONE_DAYS ? auto : null;
+    if (caution?.caution_kind === 'hazard') { hold.push('ODFW warns: “' + caution.caution + '” The score is capped at ' + CAP_CAUTION + '.'); value = Math.min(value, CAP_CAUTION); }
+    else if (caution) notes.unshift('ODFW on access: “' + caution.caution + '”');
     notes.unshift(...hold);
     const confidence = counted >= 3 && unverified === 0 ? 'High' : counted >= 2 && unverified <= 1 ? 'Medium' : 'Low';
     const label = value >= 80 ? 'Excellent' : value >= 65 ? 'Good' : value >= 45 ? 'Fair' : 'Slow';
@@ -271,5 +277,5 @@
   }
   const formula = kind => Object.entries(WEIGHTS[kind]).map(([k, v]) => LABELS[k].toLowerCase() + ' ' + Math.round(v * 100) + '%').join(', ');
 
-  window.ORFFPreview = {get on() { return on; }, set, score, formula, autoReport, conditions, closedSpecies, openSpecies, scoreSpecies: species};
+  window.ORFFPreview = {get on() { return on; }, set, score, formula, autoReport, odfwDate, reportDay, conditions, closedSpecies, openSpecies, scoreSpecies: species};
 })();

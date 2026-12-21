@@ -165,7 +165,7 @@ function permitLines(g, w) {
 
 // The newest report's source and date in words. An ODFW zone line with no printed date is given by the day it was first read.
 const reportSource = (r, today) => r.kind === 'odfw'
-  ? (r.printed_date ? r.source + ', this entry updated ' + r.reported_on : r.source + ', undated; this line has been on ODFW\'s page since at least ' + r.reported_on) + ', ' + ago(r.reported_on, today) + ({reach: '', water: '; about this water in general', area: '; about the wider area, not this reach'}[r.scope] || '')
+  ? (r.printed_date ? r.source + ', this entry updated ' + r.reported_on : r.oldest ? r.source + ', undated; posted between ' + r.oldest + ' and ' + r.reported_on : r.source + ', undated; this line has been on ODFW\'s page since at least ' + r.reported_on) + ', ' + ago(r.oldest || r.reported_on, today) + ({reach: '', water: '; about this water in general', area: '; about the wider area, not this reach'}[r.scope] || '')
   : r.reported_on + ', ' + ago(r.reported_on, today) + (r.period ? ', WDFW creel report for ' + r.period : '');
 
 function waterBlock(g, w, today) {
@@ -177,7 +177,7 @@ function waterBlock(g, w, today) {
   const a = g.ORFFPreview.autoReport?.(w), r = a || p.report;
   if (r?.reported_on) {
     out.push('Latest report (' + reportSource(r, today) + '): "' + clean(r.summary) + '"' + (r.coverage ? ' Coverage: ' + clean(r.coverage) : '') + (r.url ? ' Source: ' + r.url : ''));
-    if (a?.caution) out.push('ODFW warns: "' + clean(a.caution) + '"');
+    if (a?.caution) out.push((a.caution_kind === 'hazard' ? 'ODFW warns' : 'ODFW on access') + ': "' + clean(a.caution) + '"');
     if (a && p.report?.reported_on) out.push('Earlier report (' + p.report.reported_on + ', ' + ago(p.report.reported_on, today) + '): "' + clean(p.report.summary) + '"');
   } else out.push('Latest report: no dated fishing report.' + (r?.summary ? ' Note: "' + clean(r.summary) + '"' + (r.coverage ? ' Coverage: ' + clean(r.coverage) : '') + (r.url ? ' Source: ' + r.url : '') : ''));
   out.push(...permitLines(g, w));
@@ -206,7 +206,7 @@ function summaryBlock(g, w, today) {
     out.push('Score: ' + s.value + '/100, ' + s.label + ', ' + s.confidence + ' confidence (' + s.used + ' of ' + s.inputs + ' inputs' + (top ? '; biggest: ' + top.label.toLowerCase() + ', ' + clean(top.display) : '') + ').');
   } else out.push(scoreLines(g, w)[0]);
   const a = g.ORFFPreview.autoReport?.(w), r = a || p.report;
-  out.push(r?.reported_on ? 'Latest report (' + reportSource(r, today) + '): "' + trim(r.summary, 220) + '"' + (a?.caution ? ' ODFW warns: "' + trim(a.caution, 160) + '"' : '') : 'Latest report: no dated fishing report.');
+  out.push(r?.reported_on ? 'Latest report (' + reportSource(r, today) + '): "' + trim(r.summary, 220) + '"' + (a?.caution ? (a.caution_kind === 'hazard' ? ' ODFW warns' : ' ODFW on access') + ': "' + trim(a.caution, 160) + '"' : '') : 'Latest report: no dated fishing report.');
   const notices = p.alerts || [];
   if (notices.length) out.push('Notices (' + notices.length + '): ' + trim(notices[0].summary, 170) + (notices.length > 1 ? ' (and ' + (notices.length - 1) + ' more)' : ''));
   for (const rule of (g.ORFF_AUTO?.rules?.[w.id] || []).filter(x => !x.effective_to || x.effective_to >= today)) {
