@@ -7,11 +7,11 @@
    - Posts stay for 30 days. `elsewhere` lists waters anglers talked about that are not in the guide yet.
    - `read_log` counts the posts read, by the day they were posted; `reviewed` is the total for the last 30 days. */
 window.ORFF_ANGLER = {
-  "checked_on": "2026-11-30",
-  "window_start": "2026-10-31",
+  "checked_on": "2026-12-21",
+  "window_start": "2026-11-21",
   "reviewed": {
-    "facebook_posts": 345,
-    "tiktok_videos": 30
+    "facebook_posts": 357,
+    "tiktok_videos": 22
   },
   "sources": [
     {
@@ -34,6 +34,16 @@ window.ORFF_ANGLER = {
   "waters": {
     "detroit-lake-mongold": [
       {
+        "date": "2026-12-18",
+        "platform": "Facebook",
+        "kind": "mention",
+        "where": "Detroit Lake, section not stated",
+        "note": "One angler found Detroit Lake slow, while a commenter reported catching a limit there midweek.",
+        "signal": "mixed",
+        "scoring": false,
+        "url": "https://www.facebook.com/groups/1552453421736697/permalink/4495309604117716/"
+      },
+      {
         "date": "2026-11-23",
         "platform": "Facebook",
         "kind": "catch",
@@ -42,64 +52,40 @@ window.ORFF_ANGLER = {
         "signal": "positive",
         "scoring": true,
         "url": "https://www.facebook.com/groups/474041098053000/permalink/1422273929896374/"
-      },
-      {
-        "date": "2026-11-01",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "",
-        "note": "Two anglers trolled up a 20-kokanee limit, surface to 66 feet at 1.2-1.3 mph; the bite improved as fog lifted.",
-        "signal": "positive",
-        "scoring": true,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1400851952038572/"
-      }
-    ],
-    "willamette-river-cathedral-park": [
-      {
-        "date": "2026-11-01",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "Sellwood, upstream of this reach",
-        "note": "Smallmouth bass taken off a dock on drop shots along with many pikeminnow, but the bass bite is slowing.",
-        "signal": "mixed",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/1552453421736697/permalink/4431617353820275/"
       }
     ],
     "diamond-lake": [
       {
-        "date": "2026-11-11",
+        "date": "2026-12-14",
         "platform": "Facebook",
-        "kind": "catch",
-        "where": "Diamond Lake, area not stated",
-        "note": "Four days of fishing produced big tiger and brown trout released, plus plenty of rainbow trout through October and November.",
-        "signal": "positive",
-        "scoring": true,
-        "url": "https://www.facebook.com/groups/1552453421736697/permalink/4443300239318653/"
+        "kind": "conditions",
+        "where": "At the resort, not the Lake Creek and north-shore area",
+        "note": "Air temperature at 27 degrees and ice beginning to form on the lake, with ice fishing season approaching.",
+        "signal": "neutral",
+        "scoring": false,
+        "url": "https://www.facebook.com/groups/474041098053000/permalink/1443607564429677/"
       }
     ],
     "lake-billy-chinook-crooked-arm": [
       {
-        "date": "2026-11-01",
+        "date": "2026-12-13",
         "platform": "Facebook",
-        "kind": "catch",
-        "where": "The narrows on Lake Billy Chinook, not clearly the Crooked River arm",
-        "note": "Seven kokanee after a few hours at 50 feet on white or white-pink dodgers with white flies or hoochies; calm water.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1400997785357322/"
-      }
-    ],
-    "lower-deschutes-warm-springs-trout-creek": [
-      {
-        "date": "2026-11-07",
-        "platform": "TikTok",
-        "kind": "catch",
-        "where": "Deschutes, section not stated (tagged near Metolius)",
-        "note": "November outing on the Deschutes produced some big fish, according to the angler's video.",
+        "kind": "guide",
+        "where": "Lake Billy Chinook, arm not stated",
+        "note": "Guide trolled up a couple of bull trout on a 22°F morning, then jigged kokanee at 65-120 feet with a good bite.",
         "signal": "positive",
         "scoring": true,
-        "url": "https://www.tiktok.com/@kennyyukich/video/7705560605050064159"
+        "url": "https://www.facebook.com/groups/474041098053000/permalink/1442903914500042/"
+      },
+      {
+        "date": "2026-12-11",
+        "platform": "Facebook",
+        "kind": "guide",
+        "where": "Lake Billy Chinook, arm not stated",
+        "note": "Guide trolled for kokanee in 49°F water, working from 60-75 feet in the morning to 85-100 feet later in the day.",
+        "signal": "positive",
+        "scoring": true,
+        "url": "https://www.facebook.com/groups/474041098053000/permalink/1441039054686528/"
       }
     ],
     "crooked-river-opal-springs": [
@@ -114,48 +100,26 @@ window.ORFF_ANGLER = {
         "url": "https://www.tiktok.com/@kennyyukich/video/7710835770822626591"
       }
     ],
-    "columbia-river-buoy-10": [
-      {
-        "date": "2026-11-13",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "",
-        "note": "A coho was landed near Astoria a few weeks earlier trolling a glow flasher setup.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1412931120830655/"
-      },
-      {
-        "date": "2026-11-11",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "",
-        "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702404386860/"
-      },
-      {
-        "date": "2026-11-11",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "",
-        "note": "Angler's last salmon of the season came at Buoy 10 about two weeks earlier on a spinner and flasher rig.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1410702204386880/"
-      }
-    ],
     "deschutes-river-tumalo": [
       {
-        "date": "2026-11-01",
+        "date": "2026-12-05",
         "platform": "TikTok",
         "kind": "catch",
-        "where": "Deschutes at Bend, upstream of this reach",
-        "note": "Angler caught and released a brightly colored trout on the fly during fall fishing.",
+        "where": "In Bend, upstream of this reach",
+        "note": "Fly angler caught rainbow trout on the Deschutes in Bend on a freezing cold day.",
         "signal": "positive",
         "scoring": false,
-        "url": "https://www.tiktok.com/@outdoorguy35/video/7703260227830828302"
+        "url": "https://www.tiktok.com/@outdoorguy35/video/7715938034478320909"
+      },
+      {
+        "date": "2026-12-04",
+        "platform": "TikTok",
+        "kind": "catch",
+        "where": "In Bend, upstream of this reach",
+        "note": "Quick one-hour fly fishing session on the Deschutes in Bend produced rainbow trout.",
+        "signal": "positive",
+        "scoring": false,
+        "url": "https://www.tiktok.com/@outdoorguy35/video/7715610871669542158"
       }
     ],
     "middle-deschutes-culver": [
@@ -169,144 +133,114 @@ window.ORFF_ANGLER = {
         "scoring": false,
         "url": "https://www.tiktok.com/@kennyyukich/video/7713426014801595662"
       }
+    ],
+    "rogue-river-touvelle": [
+      {
+        "date": "2026-12-19",
+        "platform": "Facebook",
+        "kind": "catch",
+        "where": "Rogue, section not stated",
+        "note": "An angler fishing solo reported a winter steelhead trip on the Rogue River.",
+        "signal": "positive",
+        "scoring": true,
+        "url": "https://www.facebook.com/groups/672427923442117/permalink/2121839535167608/"
+      }
+    ],
+    "rogue-river-grants-pass": [
+      {
+        "date": "2026-12-11",
+        "platform": "Facebook",
+        "kind": "guide",
+        "where": "Rogue, section not stated; guide trip tied to Grants Pass",
+        "note": "Guide offering Rogue steelhead trips says steelhead fishing has been good lately.",
+        "signal": "positive",
+        "scoring": true,
+        "url": "https://www.facebook.com/groups/672427923442117/permalink/2118246428860252/"
+      }
+    ],
+    "chetco-river-loeb": [
+      {
+        "date": "2026-12-01",
+        "platform": "Facebook",
+        "kind": "conditions",
+        "where": "",
+        "note": "Loeb gate was still locked mid-morning, reportedly because the river is running high.",
+        "signal": "neutral",
+        "scoring": false,
+        "url": "https://www.facebook.com/groups/672427923442117/permalink/2107296729955222/"
+      }
+    ],
+    "henry-hagg-lake": [
+      {
+        "date": "2026-12-20",
+        "platform": "TikTok",
+        "kind": "catch",
+        "where": "",
+        "note": "Angler caught a small trout at Hagg Lake during winter fishing.",
+        "signal": "positive",
+        "scoring": true,
+        "url": "https://www.tiktok.com/@juniorvision.era/video/7721549338295455007"
+      }
     ]
   },
   "elsewhere": [
     {
-      "water": "Howard Prairie Lake",
-      "note": "A rainbow trout just over 24 inches was caught on November 11.",
-      "posts": 1,
-      "latest": "2026-11-12"
+      "water": "Columbia River",
+      "note": "December boat trip on the Columbia produced a couple of bass, but walleye would not bite.",
+      "posts": 2,
+      "latest": "2026-12-20"
     },
     {
-      "water": "Fourmile Lake (Klamath Falls)",
-      "note": "An angler shared a nice fish caught at the lake near Klamath Falls.",
+      "water": "Winchester Bay",
+      "note": "Crabbing trip produced four limits of crab, which were reported in great shape.",
+      "posts": 2,
+      "latest": "2026-12-14"
+    },
+    {
+      "water": "Walter Wirth Lake",
+      "note": "Wirth Lake is scheduled for a trout stocking this week.",
       "posts": 1,
-      "latest": "2026-11-12"
+      "latest": "2026-12-19"
     }
   ],
   "elsewhere_posts": [
     {
-      "date": "2026-11-12",
+      "date": "2026-12-20",
       "state": "OR",
-      "water": "Howard Prairie Lake",
-      "note": "A rainbow trout just over 24 inches was caught on November 11.",
-      "url": "https://www.facebook.com/groups/1552453421736697/permalink/4445035759145101/"
+      "water": "Columbia River",
+      "note": "December boat trip on the Columbia produced a couple of bass, but walleye would not bite.",
+      "url": "https://www.tiktok.com/@sobobberfishing/video/7721513224981449998"
     },
     {
-      "date": "2026-11-12",
+      "date": "2026-12-19",
       "state": "OR",
-      "water": "Fourmile Lake (Klamath Falls)",
-      "note": "An angler shared a nice fish caught at the lake near Klamath Falls.",
-      "url": "https://www.facebook.com/groups/1552453421736697/permalink/4444944035820940/"
+      "water": "Walter Wirth Lake",
+      "note": "Wirth Lake is scheduled for a trout stocking this week.",
+      "url": "https://www.tiktok.com/@oregontalks/video/7721174777452432653"
+    },
+    {
+      "date": "2026-12-18",
+      "state": "OR",
+      "water": "Columbia River",
+      "note": "Reposted clip of a giant white sturgeon, estimated around 500 pounds, caught on the Columbia River.",
+      "url": "https://www.tiktok.com/@catfish.world.official/video/7720595259796753703"
+    },
+    {
+      "date": "2026-12-14",
+      "state": "OR",
+      "water": "Winchester Bay",
+      "note": "Crabbing trip produced four limits of crab, which were reported in great shape.",
+      "url": "https://www.facebook.com/groups/474041098053000/permalink/1443960514394382/"
+    },
+    {
+      "date": "2026-12-12",
+      "state": "OR",
+      "water": "Winchester Bay",
+      "note": "Crabbing is open out of Winchester Bay and was good the day of the post.",
+      "url": "https://www.facebook.com/groups/474041098053000/permalink/1441790947944672/"
     }
   ],
   "read_log": [
-    {
-      "date": "2026-10-31",
-      "facebook_posts": 11,
-      "tiktok_videos": 2
-    },
-    {
-      "date": "2026-11-01",
-      "facebook_posts": 11,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-02",
-      "facebook_posts": 13,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-03",
-      "facebook_posts": 6,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-04",
-      "facebook_posts": 11,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-05",
-      "facebook_posts": 9,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-06",
-      "facebook_posts": 12,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-07",
-      "facebook_posts": 15,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-08",
-      "facebook_posts": 12,
-      "tiktok_videos": 3
-    },
-    {
-      "date": "2026-11-09",
-      "facebook_posts": 19,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-10",
-      "facebook_posts": 13,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-11",
-      "facebook_posts": 11,
-      "tiktok_videos": 2
-    },
-    {
-      "date": "2026-11-12",
-      "facebook_posts": 11,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-13",
-      "facebook_posts": 8,
-      "tiktok_videos": 2
-    },
-    {
-      "date": "2026-11-14",
-      "facebook_posts": 5,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-15",
-      "facebook_posts": 8,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-16",
-      "facebook_posts": 9,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-17",
-      "facebook_posts": 10,
-      "tiktok_videos": 3
-    },
-    {
-      "date": "2026-11-18",
-      "facebook_posts": 19,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-19",
-      "facebook_posts": 7,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-20",
-      "facebook_posts": 8,
-      "tiktok_videos": 0
-    },
     {
       "date": "2026-11-21",
       "facebook_posts": 14,
@@ -356,6 +290,111 @@ window.ORFF_ANGLER = {
       "date": "2026-11-30",
       "facebook_posts": 9,
       "tiktok_videos": 3
+    },
+    {
+      "date": "2026-12-01",
+      "facebook_posts": 15,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-02",
+      "facebook_posts": 12,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-03",
+      "facebook_posts": 4,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-04",
+      "facebook_posts": 14,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-05",
+      "facebook_posts": 12,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-06",
+      "facebook_posts": 13,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-07",
+      "facebook_posts": 13,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-08",
+      "facebook_posts": 8,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-09",
+      "facebook_posts": 12,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-10",
+      "facebook_posts": 8,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-11",
+      "facebook_posts": 11,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-12",
+      "facebook_posts": 12,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-13",
+      "facebook_posts": 9,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-14",
+      "facebook_posts": 26,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-15",
+      "facebook_posts": 9,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-16",
+      "facebook_posts": 10,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-17",
+      "facebook_posts": 8,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-18",
+      "facebook_posts": 17,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-19",
+      "facebook_posts": 13,
+      "tiktok_videos": 2
+    },
+    {
+      "date": "2026-12-20",
+      "facebook_posts": 7,
+      "tiktok_videos": 2
+    },
+    {
+      "date": "2026-12-21",
+      "facebook_posts": 7,
+      "tiktok_videos": 1
     }
   ]
 };
