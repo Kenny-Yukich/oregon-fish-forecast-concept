@@ -88,7 +88,9 @@ function gaugeLines(g, w, today) {
   else if (mon.station) lines.push('Gauge: ' + clean(mon.name) + ' has no current reading. ' + clean(mon.coverage));
   else lines.push('Gauge: none connected. ' + clean(mon.coverage || mon.note));
   const fc = mon.forecast && cond?.forecasts?.[mon.forecast];
-  const pts = (fc?.points || []).filter(p => p.flow != null);
+  // Only points still ahead, and only from a forecast issued in the last 36 hours: a passed crest is not a forecast.
+  const fresh = fc && (!fc.issued || Date.now() - Date.parse(fc.issued) <= 36 * 3600e3);
+  const pts = fresh ? (fc.points || []).filter(p => p.flow != null && Date.parse(p.time) >= Date.now()) : [];
   if (pts.length >= 2) {
     const peak = pts.reduce((a, b) => b.flow > a.flow ? b : a), last = pts.at(-1);
     const day = t => new Date(t).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles'});
@@ -143,6 +145,13 @@ function anglerLines(g, w, today) {
   return posts.map(p => 'Angler post (' + p.date + ', ' + p.platform + ', ' + p.kind + (p.where ? ', ' + clean(p.where) : '') + '): ' + clean(p.note));
 }
 
+// Target species as a visitor sees them: open ones as targets, any an ODFW closure in effect shuts named as closed.
+function targets(g, w) {
+  const P = g.ORFFPreview, list = w.planning.target_species;
+  const open = P?.openSpecies ? P.openSpecies(w) : list, shut = P?.closedSpecies ? P.closedSpecies(w) : [];
+  return (open.join(', ') || 'none open now') + (shut.length ? '. CLOSED now, do not suggest: ' + shut.map(c => c.species + ' (ODFW closure' + (c.until ? ' through ' + c.until : '') + ')').join(', ') : '');
+}
+
 // Licenses and permits (data/permits.js), the same notes the water page shows, each with its sources and their dates.
 function permitSources(g, keys) {
   const P = g.ORFF_PERMITS;
@@ -157,7 +166,7 @@ function waterBlock(g, w, today) {
   const p = w.planning, out = [];
   out.push('### ' + w.name + ', ' + w.reach);
   out.push('Page: #/water/' + w.id + ' · ' + (w.kind === 'river' ? 'River' : w.kind === 'reservoir' ? 'Reservoir' : 'Lake') + ' · ' + w.region);
-  out.push('Target species: ' + p.target_species.join(', ') + '.');
+  out.push('Target species: ' + targets(g, w) + '.');
   out.push(...scoreLines(g, w));
   const a = g.ORFFPreview.autoReport?.(w), r = a || p.report;
   if (r?.reported_on) {
@@ -182,7 +191,7 @@ const trim = (s, n) => { s = clean(s); return s.length > n ? s.slice(0, n).repla
 function summaryBlock(g, w, today) {
   const p = w.planning, out = [];
   out.push('### ' + w.name + ', ' + w.reach);
-  out.push('Page: #/water/' + w.id + ' · ' + (w.kind === 'river' ? 'River' : w.kind === 'reservoir' ? 'Reservoir' : 'Lake') + ' · ' + w.region + ' · Targets: ' + p.target_species.join(', ') + '.');
+  out.push('Page: #/water/' + w.id + ' · ' + (w.kind === 'river' ? 'River' : w.kind === 'reservoir' ? 'Reservoir' : 'Lake') + ' · ' + w.region + ' · Targets: ' + targets(g, w) + '.');
   const s = g.ORFFPreview.score(w);
   if (s.status === 'scored') {
     const top = [...s.factors].sort((a, b) => b.weight - a.weight)[0];

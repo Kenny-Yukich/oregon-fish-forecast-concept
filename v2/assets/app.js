@@ -82,7 +82,9 @@
   }
   // NOAA river forecast: where the flow is headed over the next few days.
   function forecastLine(g) {
-    const pts = (g.forecast?.points || []).filter(p => p.flow != null);
+    // Only points still ahead: a crest that has passed is not a forecast. A forecast issued over 36 hours ago is not shown.
+    if (g.forecast?.issued && Date.now() - Date.parse(g.forecast.issued) > 36 * 3600e3) return '';
+    const pts = (g.forecast?.points || []).filter(p => p.flow != null && Date.parse(p.time) >= Date.now());
     if (pts.length < 2) return '';
     const peak = pts.reduce((a, b) => b.flow > a.flow ? b : a), last = pts.at(-1), when = t => new Date(t).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles'});
     const now = g.flow?.latest ?? pts[0].flow;
@@ -102,9 +104,14 @@
   const score = w => window.ORFFPreview ? window.ORFFPreview.score(w) : {status: 'unavailable', reason: 'The score formula did not load. Reload the page to see this score.'};
   // The fish a score is for, in an angler's words: the species the score formula uses ("score_species" when a rule
   // narrows it, otherwise the target species), grouped. Whitefish is named only when nothing else is.
+  // Target species a visitor can fish today, and the ones an ODFW closure in effect shuts (assets/member-preview.js).
+  // A closed species is never shown as a target: it is named separately with its closing date.
+  const openTargets = w => window.ORFFPreview?.openSpecies ? window.ORFFPreview.openSpecies(w) : w.planning.target_species;
+  const closedNote = w => (window.ORFFPreview?.closedSpecies ? window.ORFFPreview.closedSpecies(w) : [])
+    .map(c => c.species + ' closed by ODFW' + (c.until ? ' through ' + fmtDate(c.until) : '')).join('; ');
   function speciesWord(w) {
     const groups = [];
-    for (const s of w.planning.score_species || w.planning.target_species) {
+    for (const s of window.ORFFPreview?.scoreSpecies ? window.ORFFPreview.scoreSpecies(w) : w.planning.score_species || w.planning.target_species) {
       const g = /steelhead/i.test(s) ? 'steelhead' : /chinook|coho|salmon/i.test(s) ? 'salmon' : /kokanee/i.test(s) ? 'kokanee'
         : /trout/i.test(s) ? 'trout' : /bass/i.test(s) ? 'bass' : /whitefish/i.test(s) ? 'whitefish' : s.toLowerCase();
       if (!groups.includes(g)) groups.push(g);
@@ -300,7 +307,7 @@
     return '<li class="row"><a href="#/water/' + esc(w.id) + '">' +
       '<span class="idx" aria-hidden="true">' + pad(i + 1) + '</span>' +
       '<span class="name">' + esc(w.name) + '<small class="muted">' + esc(w.reach) + '</small></span>' +
-      '<span class="cell c-species"><b class="muted">' + esc(w.region) + ' · ' + kindLabel(w) + '</b>' + esc(w.planning.target_species.slice(0, 3).join(', ')) + '</span>' +
+      '<span class="cell c-species"><b class="muted">' + esc(w.region) + ' · ' + kindLabel(w) + '</b>' + esc(openTargets(w).slice(0, 3).join(', ')) + '</span>' +
       '<span class="cell c-report"><span class="chip ' + f.cls + '">' + esc(f.text) + '</span>' + (extras.length ? '<span class="c-extras muted">' + extras.join('') + '</span>' : '') + '</span>' +
       '<span class="cell c-cond">' + cond + '</span>' +
       '<span class="c-score">' + sc + '</span>' +
@@ -443,7 +450,7 @@
     // What someone at the truck needs first: the fish, where to get on the water, and the rule that could end the trip.
     const rule = keyRule(w), more = p.alerts.length + rules.length - (rule.none ? 0 : 1), pt = points[0];
     const quick = '<dl class="quick">' +
-      '<div class="q-species"><dt>' + icon('waterdrop-linear') + 'Target species</dt><dd><strong>' + esc(p.target_species.join(', ')) + '</strong></dd></div>' +
+      '<div class="q-species"><dt>' + icon('waterdrop-linear') + 'Target species</dt><dd><strong>' + esc(openTargets(w).join(', ') || 'None open now') + '</strong>' + (closedNote(w) ? '<small>' + esc(closedNote(w)) + '</small>' : '') + '</dd></div>' +
       '<div class="q-access"><dt>' + icon('map-point-linear') + 'Access point</dt><dd>' + (pt
         ? '<strong>' + esc(pt.label) + '</strong>' + (pt.note || p.access_summary ? '<small>' + esc(pt.note || p.access_summary) + '</small>' : '') +
           '<span class="q-acts"><a class="link ext" data-dest="' + esc(pt.map_query) + '" href="' + esc(mapsRoute(pt.map_query)) + '" target="_blank" rel="noopener noreferrer">Directions<span class="sr-only"> to ' + esc(pt.label) + ' in Google Maps (opens in a new tab)</span></a>' +
@@ -509,7 +516,7 @@
       '<li data-reveal><div class="l-top"><strong>' + esc(r.week_label) + '</strong><span class="num">' + num(r.total) + ' trout</span></div><p>' + k + ' · ' + esc(r.waterbody) + '</p></li>').join('') + '</ul><p class="small" style="margin-top:14px">ODFW’s planned stockings, not confirmed releases. ' + ext(window.ORFF_STOCKING.source, 'ODFW schedule') + '</p></section>' : '';
 
     const season = '<section aria-labelledby="se-h"><h2 id="se-h" class="d-h">Season and methods</h2><p class="quote" style="font-size:clamp(1.3rem,2.2vw,1.8rem)" data-reveal>' + esc(p.seasonal_summary) + '</p><p style="margin-top:18px">' + esc(p.seasonal_detail) + '</p><div class="callout"><strong>Methods</strong>' + esc(p.methods) + '</div>' +
-      '<p class="small" style="margin-top:16px">Target species: ' + esc(p.target_species.join(', ')) + '.</p></section>';
+      '<p class="small" style="margin-top:16px">Target species: ' + esc(openTargets(w).join(', ') || 'none open now') + '.' + (closedNote(w) ? ' ' + esc(closedNote(w)) + '.' : '') + '</p></section>';
 
     // How sure the score is, in the formula's own terms, and what ground the report it leans on covers.
     const unchecked = s.unverified ? s.unverified + (s.unverified === 1 ? ' notice on this water still needs' : ' notices on this water still need') + ' a trip-day check.' : 'Every notice on this water is confirmed.';
