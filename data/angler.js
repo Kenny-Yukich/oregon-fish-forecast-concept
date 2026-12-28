@@ -7,11 +7,11 @@
    - Posts stay for 30 days. `elsewhere` lists waters anglers talked about that are not in the guide yet.
    - `read_log` counts the posts read, by the day they were posted; `reviewed` is the total for the last 30 days. */
 window.ORFF_ANGLER = {
-  "checked_on": "2026-12-21",
-  "window_start": "2026-11-21",
+  "checked_on": "2026-12-28",
+  "window_start": "2026-11-28",
   "reviewed": {
-    "facebook_posts": 357,
-    "tiktok_videos": 22
+    "facebook_posts": 360,
+    "tiktok_videos": 29
   },
   "sources": [
     {
@@ -42,16 +42,6 @@ window.ORFF_ANGLER = {
         "signal": "mixed",
         "scoring": false,
         "url": "https://www.facebook.com/groups/1552453421736697/permalink/4495309604117716/"
-      },
-      {
-        "date": "2026-11-23",
-        "platform": "Facebook",
-        "kind": "catch",
-        "where": "Detroit Lake, area not stated",
-        "note": "Final trip before the drawdown produced 20 kokanee and a released 21-inch Chinook on a cold, gray day; fishing strong all month.",
-        "signal": "positive",
-        "scoring": true,
-        "url": "https://www.facebook.com/groups/474041098053000/permalink/1422273929896374/"
       }
     ],
     "diamond-lake": [
@@ -67,6 +57,26 @@ window.ORFF_ANGLER = {
       }
     ],
     "lake-billy-chinook-crooked-arm": [
+      {
+        "date": "2026-12-23",
+        "platform": "Facebook",
+        "kind": "guide",
+        "where": "Lake Billy Chinook, arm not stated",
+        "note": "A guide fished the lake for winter kokanee today and shared an update on the bite and the tackle used.",
+        "signal": "neutral",
+        "scoring": true,
+        "url": "https://www.facebook.com/groups/474041098053000/permalink/1453236620133438/"
+      },
+      {
+        "date": "2026-12-23",
+        "platform": "TikTok",
+        "kind": "guide",
+        "where": "Lake Billy Chinook, arm not stated",
+        "note": "A guide video update on winter kokanee fishing at the lake today, with the tackle that was being used.",
+        "signal": "neutral",
+        "scoring": true,
+        "url": "https://www.tiktok.com/@chrome.diggers.gu/video/7722685085056634125"
+      },
       {
         "date": "2026-12-13",
         "platform": "Facebook",
@@ -86,18 +96,6 @@ window.ORFF_ANGLER = {
         "signal": "positive",
         "scoring": true,
         "url": "https://www.facebook.com/groups/474041098053000/permalink/1441039054686528/"
-      }
-    ],
-    "crooked-river-opal-springs": [
-      {
-        "date": "2026-11-21",
-        "platform": "TikTok",
-        "kind": "mention",
-        "where": "Crooked River Ranch area, exact section not stated",
-        "note": "Angler fly fished the Crooked River near Crooked River Ranch and called it a great spot.",
-        "signal": "positive",
-        "scoring": false,
-        "url": "https://www.tiktok.com/@kennyyukich/video/7710835770822626591"
       }
     ],
     "deschutes-river-tumalo": [
@@ -148,6 +146,16 @@ window.ORFF_ANGLER = {
     ],
     "rogue-river-grants-pass": [
       {
+        "date": "2026-12-28",
+        "platform": "TikTok",
+        "kind": "catch",
+        "where": "Wolf Creek area, downstream of Grants Pass",
+        "note": "A good day fly fishing for steelhead from a boat on the Rogue.",
+        "signal": "positive",
+        "scoring": false,
+        "url": "https://www.tiktok.com/@mtngirlmeg/video/7724495321392287006"
+      },
+      {
         "date": "2026-12-11",
         "platform": "Facebook",
         "kind": "guide",
@@ -181,6 +189,18 @@ window.ORFF_ANGLER = {
         "scoring": true,
         "url": "https://www.tiktok.com/@juniorvision.era/video/7721549338295455007"
       }
+    ],
+    "willamette-river-cathedral-park": [
+      {
+        "date": "2026-12-26",
+        "platform": "Facebook",
+        "kind": "catch",
+        "where": "Kelley Point Park at the Willamette mouth, downstream of this reach",
+        "note": "A small juvenile fish, likely a staghorn sculpin, was caught at Kelley Point Park.",
+        "signal": "positive",
+        "scoring": false,
+        "url": "https://www.facebook.com/groups/1552453421736697/permalink/4504561426525867/"
+      }
     ]
   },
   "elsewhere": [
@@ -197,6 +217,12 @@ window.ORFF_ANGLER = {
       "latest": "2026-12-14"
     },
     {
+      "water": "Yaquina Bay",
+      "note": "An invasive European green crab was pulled up while crabbing off a dock in the bay the day before posting.",
+      "posts": 1,
+      "latest": "2026-12-28"
+    },
+    {
       "water": "Walter Wirth Lake",
       "note": "Wirth Lake is scheduled for a trout stocking this week.",
       "posts": 1,
@@ -204,6 +230,13 @@ window.ORFF_ANGLER = {
     }
   ],
   "elsewhere_posts": [
+    {
+      "date": "2026-12-28",
+      "state": "OR",
+      "water": "Yaquina Bay",
+      "note": "An invasive European green crab was pulled up while crabbing off a dock in the bay the day before posting.",
+      "url": "https://www.facebook.com/groups/474041098053000/permalink/1458049032985530/"
+    },
     {
       "date": "2026-12-20",
       "state": "OR",
@@ -241,41 +274,6 @@ window.ORFF_ANGLER = {
     }
   ],
   "read_log": [
-    {
-      "date": "2026-11-21",
-      "facebook_posts": 14,
-      "tiktok_videos": 2
-    },
-    {
-      "date": "2026-11-22",
-      "facebook_posts": 12,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-23",
-      "facebook_posts": 13,
-      "tiktok_videos": 1
-    },
-    {
-      "date": "2026-11-24",
-      "facebook_posts": 10,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-25",
-      "facebook_posts": 13,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-26",
-      "facebook_posts": 16,
-      "tiktok_videos": 0
-    },
-    {
-      "date": "2026-11-27",
-      "facebook_posts": 11,
-      "tiktok_videos": 0
-    },
     {
       "date": "2026-11-28",
       "facebook_posts": 9,
@@ -389,11 +387,46 @@ window.ORFF_ANGLER = {
     {
       "date": "2026-12-20",
       "facebook_posts": 7,
-      "tiktok_videos": 2
+      "tiktok_videos": 3
     },
     {
       "date": "2026-12-21",
-      "facebook_posts": 7,
+      "facebook_posts": 9,
+      "tiktok_videos": 1
+    },
+    {
+      "date": "2026-12-22",
+      "facebook_posts": 13,
+      "tiktok_videos": 2
+    },
+    {
+      "date": "2026-12-23",
+      "facebook_posts": 15,
+      "tiktok_videos": 2
+    },
+    {
+      "date": "2026-12-24",
+      "facebook_posts": 9,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-25",
+      "facebook_posts": 16,
+      "tiktok_videos": 2
+    },
+    {
+      "date": "2026-12-26",
+      "facebook_posts": 14,
+      "tiktok_videos": 2
+    },
+    {
+      "date": "2026-12-27",
+      "facebook_posts": 17,
+      "tiktok_videos": 0
+    },
+    {
+      "date": "2026-12-28",
+      "facebook_posts": 6,
       "tiktok_videos": 1
     }
   ]
