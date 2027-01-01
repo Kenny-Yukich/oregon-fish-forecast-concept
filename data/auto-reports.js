@@ -8,7 +8,7 @@
      They show as notices and never withhold a score.
    - weirs: empty; Washington tributary weirs are outside this guide. */
 window.ORFF_AUTO = {
-  "checked_on": "2026-12-31",
+  "checked_on": "2027-01-01",
   "sources": {
     "wdfw": {
       "url": "https://wdfw.wa.gov/fishing/reports/creel/southwest",
@@ -17,8 +17,8 @@ window.ORFF_AUTO = {
     },
     "odfw_regs": {
       "url": "https://myodfw.com/articles/regulation-updates",
-      "hash": "37ceb99c519e9c3edf7eb12118f6fc1396bb3562cd18e8c02e36ae995f3e9409",
-      "read_on": "2026-12-31"
+      "hash": "0a216a73a412f382ca120ae4278a15d2d49494dfad80e20fb7a5e84a578a89b6",
+      "read_on": "2027-01-01"
     },
     "odfw_zones": {
       "url": "https://myodfw.com/recreation-report/fishing-report",
@@ -26,18 +26,7 @@ window.ORFF_AUTO = {
       "read_on": "2026-12-22"
     }
   },
-  "reports": {
-    "columbia-river-chinook-landing": {
-      "water_id": "columbia-river-chinook-landing",
-      "period": "Oct 26 to Nov 1",
-      "reported_on": "2026-11-01",
-      "summary": "In the Camas/Washougal section, one boat with two rods had no catch, and no bank effort was reported.",
-      "coverage": "Section 2 (Camas/Washougal) is broader than the Chinook Landing reach and is the closest match for the Fairview area.",
-      "signal": "neutral",
-      "source": "WDFW creel report",
-      "url": "https://wdfw.wa.gov/sites/default/files/2026-11/swwa-fishing-reports-oct-26-nov-1-2026.pdf"
-    }
-  },
+  "reports": {},
   "zone_reports": {
     "trask-river-loren": {
       "water_id": "trask-river-loren",
@@ -509,255 +498,27 @@ window.ORFF_AUTO = {
     }
   },
   "rules": {
-    "nehalem-river-lower": [
+    "lower-deschutes-warm-springs-trout-creek": [
       {
-        "water_id": "nehalem-river-lower",
-        "summary": "Angling for and retention of all Chinook salmon is closed in the Nehalem River up to Foss Road Bridge and in the bay.",
-        "effective_from": "2026-12-01",
-        "effective_to": "2026-12-31",
+        "water_id": "lower-deschutes-warm-springs-trout-creek",
+        "summary": "Angling for and retention of steelhead is closed on the Deschutes from Sherars Falls upstream to the Pelton Reregulating Reservoir.",
+        "effective_from": "2026-08-15",
+        "effective_to": "2027-05-31",
         "species": [
-          "Chinook salmon"
+          "Steelhead"
         ],
         "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "wilson-river-mills-bridge": [
-      {
-        "water_id": "wilson-river-mills-bridge",
-        "summary": "Angling for and retention of all Chinook salmon is closed in the Wilson River from Highway 101 bridge to Jordan Creek.",
-        "effective_from": "2026-12-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "trask-river-loren": [
-      {
-        "water_id": "trask-river-loren",
-        "summary": "Angling for and retention of all Chinook salmon is closed in the Trask River from Highway 101 bridge to the forks.",
-        "effective_from": "2026-12-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "siletz-river-jack-morgan": [
-      {
-        "water_id": "siletz-river-jack-morgan",
-        "summary": "No more than ten adult wild Chinook salmon may be retained for the period in the Siletz River and Bay up to Illahee boat ramp.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "siletz-river-jack-morgan",
-        "summary": "Chinook retention is allowed in the Siletz River from the bay up through the Ojalla Bridge marker to Illahee boat ramp.",
-        "effective_from": "2026-10-07",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "opening",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "alsea-river-tidewater": [
-      {
-        "water_id": "alsea-river-tidewater",
-        "summary": "No more than ten adult wild Chinook salmon may be retained for the period in the Alsea River and Bay up to River Edge Boat Landing.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Fall Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "siuslaw-river-florence": [
-      {
-        "water_id": "siuslaw-river-florence",
-        "summary": "Siuslaw River and Bay up to Lake Creek: wild adult Chinook daily limit is one fish and five for the period.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Fall Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "coos-bay-boardwalk": [
-      {
-        "water_id": "coos-bay-boardwalk",
-        "summary": "No more than ten adult wild Chinook salmon may be retained for the period in Coos Bay and Coos River tidewater.",
-        "effective_from": "2026-07-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "coos-bay-boardwalk",
-        "summary": "Daily adult salmon bag limit is three fish, no more than two wild Chinook, in Coos Bay and Coos River tidewater.",
-        "effective_from": "2026-10-19",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon",
-          "Coho salmon"
-        ],
-        "kind": "other",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "sixes-river-cape-blanco": [
-      {
-        "water_id": "sixes-river-cape-blanco",
-        "summary": "Sixes River mouth to Edson Creek: wild adult Chinook daily limit is one fish and ten for the period.",
-        "effective_from": "2026-07-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "chetco-river-loeb": [
-      {
-        "water_id": "chetco-river-loeb",
-        "summary": "Chetco River mouth to Nook Creek: wild adult Chinook daily limit is one fish and five for the period.",
-        "effective_from": "2026-09-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "north-santiam-river-mehama": [
-      {
-        "water_id": "north-santiam-river-mehama",
-        "summary": "Anglers with a 2026 Two-Rod Validation may use two rods in Willamette tributaries above the falls open to coho retention, except for sturgeon.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Hatchery steelhead",
-          "Coho salmon",
-          "Hatchery Chinook salmon",
-          "Hatchery rainbow trout"
-        ],
-        "kind": "other",
         "url": "https://myodfw.com/articles/regulation-updates"
       }
     ],
     "lower-deschutes-moody": [
       {
         "water_id": "lower-deschutes-moody",
-        "summary": "Deschutes River from the mouth to the trestle below Sherars Falls is closed to angling for and retention of steelhead.",
+        "summary": "Angling for and retention of steelhead is closed on the lower Deschutes from the I-84 bridge at the mouth upstream to the railroad trestle below Sherars Falls.",
         "effective_from": "2026-08-15",
         "effective_to": "2027-05-31",
         "species": [
           "Steelhead"
-        ],
-        "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "lower-deschutes-moody",
-        "summary": "Deschutes River from the mouth to the trestle below Sherars Falls is closed to angling for and retention of salmon.",
-        "effective_from": "2026-08-15",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Salmon"
-        ],
-        "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "lower-deschutes-warm-springs-trout-creek": [
-      {
-        "water_id": "lower-deschutes-warm-springs-trout-creek",
-        "summary": "Deschutes River from Sherars Falls to Pelton Reregulating Reservoir is closed to angling for and retention of steelhead.",
-        "effective_from": "2026-08-15",
-        "effective_to": "2027-05-31",
-        "species": [
-          "Steelhead"
-        ],
-        "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "lower-deschutes-warm-springs-trout-creek",
-        "summary": "Deschutes River from Sherars Falls to Pelton Reregulating Reservoir is closed to angling for and retention of coho salmon.",
-        "effective_from": "2026-08-15",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Coho salmon"
-        ],
-        "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      }
-    ],
-    "columbia-river-buoy-10": [
-      {
-        "water_id": "columbia-river-buoy-10",
-        "summary": "Sturgeon retention is closed from Buoy 10 to McNary Dam; catch and release fishing is allowed.",
-        "effective_from": "2026-01-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "White sturgeon"
-        ],
-        "kind": "closure",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "columbia-river-buoy-10",
-        "summary": "Boat anglers between Buoy 10 and Highway 395 Bridge may keep fishing until all anglers aboard reach the daily salmon and steelhead limit.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Coho salmon",
-          "Hatchery steelhead",
-          "Chinook salmon"
-        ],
-        "kind": "other",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "columbia-river-buoy-10",
-        "summary": "Buoy 10 to Bonneville Dam: hatchery coho and hatchery steelhead may be kept, two adult daily; all Chinook must be released.",
-        "effective_from": "2026-11-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Coho salmon",
-          "Hatchery steelhead",
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "columbia-river-buoy-10",
-        "summary": "For 2027 Columbia River sturgeon retention stays closed except listed fisheries; catch and release is allowed.",
-        "effective_from": "2027-01-01",
-        "effective_to": "",
-        "species": [
-          "White sturgeon"
         ],
         "kind": "closure",
         "url": "https://myodfw.com/articles/regulation-updates"
@@ -766,48 +527,24 @@ window.ORFF_AUTO = {
     "columbia-river-chinook-landing": [
       {
         "water_id": "columbia-river-chinook-landing",
-        "summary": "Sturgeon retention is closed from Buoy 10 to McNary Dam; catch and release fishing is allowed.",
-        "effective_from": "2026-01-01",
-        "effective_to": "2026-12-31",
+        "summary": "Sturgeon retention is closed on the Columbia River in 2027 except listed fisheries; catch and release is allowed outside sanctuary areas.",
+        "effective_from": "2027-01-01",
+        "effective_to": "",
         "species": [
           "Sturgeon"
         ],
         "kind": "closure",
         "url": "https://myodfw.com/articles/regulation-updates"
-      },
+      }
+    ],
+    "columbia-river-buoy-10": [
       {
-        "water_id": "columbia-river-chinook-landing",
-        "summary": "Boat anglers between Buoy 10 and Highway 395 Bridge may keep fishing until all anglers aboard reach the daily salmon and steelhead limit.",
-        "effective_from": "2026-08-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Coho salmon",
-          "Chinook salmon",
-          "Steelhead"
-        ],
-        "kind": "other",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "columbia-river-chinook-landing",
-        "summary": "Buoy 10 to Bonneville Dam: hatchery coho and hatchery steelhead may be kept, two adult daily; all Chinook must be released.",
-        "effective_from": "2026-11-01",
-        "effective_to": "2026-12-31",
-        "species": [
-          "Coho salmon",
-          "Steelhead",
-          "Chinook salmon"
-        ],
-        "kind": "restriction",
-        "url": "https://myodfw.com/articles/regulation-updates"
-      },
-      {
-        "water_id": "columbia-river-chinook-landing",
-        "summary": "For 2027 Columbia River sturgeon retention stays closed except listed fisheries; catch and release is allowed.",
+        "water_id": "columbia-river-buoy-10",
+        "summary": "Sturgeon retention is closed on the Columbia River in 2027 except listed fisheries; catch and release is allowed outside sanctuary areas.",
         "effective_from": "2027-01-01",
         "effective_to": "",
         "species": [
-          "Sturgeon"
+          "White sturgeon"
         ],
         "kind": "closure",
         "url": "https://myodfw.com/articles/regulation-updates"
